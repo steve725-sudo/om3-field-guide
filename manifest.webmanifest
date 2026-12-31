@@ -1,0 +1,25 @@
+{
+ "name": "OM-3 Field Guide",
+ "short_name": "OM-3",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#F3F2EE",
+ "theme_color": "#F3F2EE",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ],
+ "description": "A field guide and training app for the OM System OM-3: controls, custom modes, film-look recipes, an exposure simulator and a setup course.",
+ "orientation": "any"
+}

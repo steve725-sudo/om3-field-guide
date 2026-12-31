@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OM-3 Field Guide — refresh</title>
+<style>body{font:17px/1.5 system-ui,-apple-system,sans-serif;margin:0;padding:32px 20px;background:#F3F2EE;color:#141413}@media(prefers-color-scheme:dark){body{background:#121212;color:#ECEBE7}}</style></head>
+<body><h1 style="font-size:24px">Refreshing the OM-3 Field Guide…</h1><p id="m">Clearing the saved copy on this device. Your favourites, slot plan and progress are kept.</p>
+<script>
+(async()=>{const m=document.getElementById('m');
+ try{if('serviceWorker' in navigator){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();}}catch(e){}
+ try{for(const k of await caches.keys())await caches.delete(k);}catch(e){}
+ m.textContent='Done. Opening the latest version…';
+ setTimeout(()=>location.replace('./?fresh='+Date.now()),600);})();
+</script></body></html>

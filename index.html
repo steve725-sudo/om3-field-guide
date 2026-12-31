@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F3F2EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<title>OM-3 Field Guide</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F2EE;--panel:#E9E8E3;--panel2:#DCDBD5;--ink:#141413;--ink2:#6A6A66;--line:#C9C8C2;
+  --dial:#D2321E;--dial-ink:#FFFFFF;--amber:#141413;--amber-bg:#E9E8E3;--teal-bg:#E9E8E3;--red:#D2321E;
+  --nav-h:60px;--r:4px;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121212;--panel:#1C1C1B;--panel2:#282826;--ink:#ECEBE7;--ink2:#9A9994;--line:#3A3A37;
+  --dial:#E8412B;--dial-ink:#121212;--amber:#ECEBE7;--amber-bg:#1C1C1B;--teal-bg:#1C1C1B;--red:#E8412B;}}
+:root[data-theme="dark"]{
+  --bg:#121212;--panel:#1C1C1B;--panel2:#282826;--ink:#ECEBE7;--ink2:#9A9994;--line:#3A3A37;
+  --dial:#E8412B;--dial-ink:#121212;--amber:#ECEBE7;--amber-bg:#1C1C1B;--teal-bg:#1C1C1B;--red:#E8412B;}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--hh,58px) + 12px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15.5px;line-height:1.5;-webkit-font-smoothing:antialiased;height:100%;font-feature-settings:"tnum","cv11"}
+a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+p{margin:0 0 10px}.muted{color:var(--ink2)}
+h1{font-size:17px;font-weight:600;margin:0;letter-spacing:-.01em}
+h2{font-size:26px;font-weight:600;margin:0 0 14px;letter-spacing:-.02em;line-height:1.15}
+h3{font-size:11.5px;font-weight:600;margin:26px 0 8px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+:focus-visible{outline:2px solid var(--dial);outline-offset:2px}
+/* layout */
+.app{min-height:100%;display:grid;grid-template-rows:auto 1fr}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:20;border-bottom:1px solid var(--line)}
+header.top .in{max-width:720px;margin:0 auto;padding:12px 20px 0;display:flex;flex-direction:column;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);position:relative;flex:0 0 auto}
+.brand .mark::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--dial)}
+.brand small{color:var(--ink2);font-weight:400;font-size:13px;margin-left:6px}
+.brand .sp{flex:1}
+.tbtn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:22px 20px calc(var(--nav-h) + 28px + env(safe-area-inset-bottom,0px));width:100%}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);border-top:1px solid var(--line);display:flex;z-index:20;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:1 0 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:var(--ink2);font-size:10px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;padding:6px 2px}
+nav.tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs a.on{color:var(--ink)}
+nav.tabs a.hide{display:none}
+@media (max-width:430px){nav.tabs a{flex:1 0 50px;font-size:9.5px}}
+nav.tabs a.on svg{color:var(--dial)}
+section{display:none}section.on{display:block;animation:in .16s ease-out}
+@keyframes in{from{opacity:0}to{opacity:1}}
+@media (min-width:860px){
+  .app{grid-template-columns:220px 1fr;grid-template-rows:1fr}
+  header.top{position:static;border-bottom:0}
+  header.top .in{padding:28px 20px 10px}
+  nav.tabs{position:static;height:auto;flex-direction:column;border-top:0;background:transparent;padding:4px 12px 20px;gap:0;overflow:visible}
+  nav.tabs a{flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:12px;font-size:13px;padding:9px 10px;border-left:2px solid transparent;text-transform:none;letter-spacing:0}
+  nav.tabs a.on{border-left-color:var(--dial);color:var(--ink)}
+  .side{grid-column:1;grid-row:1;display:flex;flex-direction:column;position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;border-right:1px solid var(--line)}
+  .brand h1{flex:1}
+  .content{grid-column:2;grid-row:1;min-width:0}
+  main{max-width:800px;padding:40px 48px 72px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  h2{font-size:32px}
+}
+/* Field / Learn switch: top of the header on every screen */
+.modesw{display:flex;border:1px solid var(--ink);border-radius:999px;padding:3px;gap:3px}
+.modesw button{flex:1;font:inherit;font-size:14px;font-weight:600;border:0;background:transparent;color:var(--ink2);border-radius:999px;padding:7px 14px;min-height:36px;cursor:pointer}
+.modesw button.on{background:var(--ink);color:var(--bg)}
+.modehint{font-size:12.5px;color:var(--ink2);margin:0}
+.dial.hide{display:none}
+@media (max-width:859px){
+  .side{display:contents}
+  header.top .in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px 12px;padding:8px 16px 8px}
+  .brand{display:contents}.brand .mark{display:none}.brand h1{grid-column:1;grid-row:1}.brand small{display:none}
+  .modesw{grid-column:2;grid-row:1}.brand .tbtn{grid-column:3;grid-row:1}
+  .modehint{display:none}.dial{grid-column:1/-1;padding-bottom:2px}
+}
+.topmenu{position:fixed;z-index:45;width:250px;background:var(--bg);border:1px solid var(--ink);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.topmenu[hidden]{display:none}
+.topmenu button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:transparent;border:0;border-radius:7px;padding:10px 12px;min-height:44px;cursor:pointer}
+.topmenu button:hover{background:var(--panel)}
+.topmenu button span{display:block;font-size:12.5px;font-weight:400;color:var(--ink2)}
+/* genre dial */
+.dial{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}
+.dial::-webkit-scrollbar{display:none}
+.dial button{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:var(--r);padding:7px 11px 7px 8px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:7px}
+.dial button .c{font-size:10.5px;font-weight:600;color:var(--ink2);letter-spacing:.04em}
+.dial button .ic{stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dial button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dial button.on .c{color:var(--dial)}
+@media (min-width:860px){.dial{flex-direction:column;padding:0 0 16px}.dial button{justify-content:flex-start}}
+/* generic */
+.card{background:transparent;border:0;border-top:1px solid var(--ink);border-radius:0;padding:14px 0;margin:14px 0}
+.card.amber,.card.teal{background:var(--panel);border:0;border-radius:var(--r);padding:16px 18px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;font-size:14px}.kv dt{color:var(--ink2);margin:0}.kv dd{margin:0}
+.ic{width:18px;height:18px;flex:0 0 auto}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:var(--r);padding:2px 8px;font-size:12.5px;margin:2px 4px 2px 0}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:var(--r);border:1px solid var(--line);color:var(--ink2);margin:2px 4px 0 0;letter-spacing:.02em}
+.tag.base{color:var(--ink);border-color:var(--ink)}
+.count{font-size:12.5px;color:var(--ink2);margin:8px 0}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:var(--r);padding:2px;gap:2px;margin:8px 0;width:max-content;max-width:100%}
+.seg button{font:inherit;font-size:13px;padding:5px 12px;border:0;background:transparent;color:var(--ink2);border-radius:2px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+input[type=search],select,input[type=text]{width:100%;font:inherit;font-size:15px;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--ink);-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--ink2) 50%),linear-gradient(135deg,var(--ink2) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;font:inherit;font-size:12.5px;padding:5px 10px;border-radius:var(--r);border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:10px;color:var(--ink2)}.toggle input{width:17px;height:17px;accent-color:var(--ink)}
+details{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;margin:0}
+details summary{cursor:pointer;padding:13px 0;font-weight:500;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";color:var(--ink2);font-weight:300;font-size:20px;line-height:1}details[open] summary::after{content:"–"}
+details .body{padding:0 0 14px;font-size:14.5px;color:var(--ink)}details ol,details ul{padding-left:20px;margin:6px 0}details li{margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{color:var(--ink2);font-weight:500;font-size:12px;letter-spacing:.04em;text-transform:uppercase}.scroll{overflow-x:auto}
+.btn{font:inherit;font-size:13.5px;font-weight:500;padding:9px 14px;border-radius:var(--r);border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.small{font-size:12.5px;padding:5px 10px;border-color:var(--line)}
+/* hero */
+.hero{margin-bottom:10px}
+.hero h2{font-size:34px;line-height:1.08;margin:0 0 12px;max-width:16ch}
+@media (min-width:860px){.hero h2{font-size:44px}}
+.hero p.lead{font-size:16px;color:var(--ink2);max-width:50ch;line-height:1.55}
+.sysmap{width:100%;height:auto;display:block}.sysmap text{font-family:inherit}
+.path{display:grid;grid-template-columns:1fr;gap:0}
+.step{display:grid;grid-template-columns:32px 1fr;gap:12px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0}
+.step .n{width:26px;height:26px;border-radius:50%;border:1px solid var(--ink);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:12px}
+.step b{display:block;font-size:15px;font-weight:500}.step span{font-size:14px;color:var(--ink2)}
+/* decision tree */
+.tree .q{font-size:18px;font-weight:500;margin:10px 0 10px;letter-spacing:-.01em}
+.tree .opts{display:grid;gap:0;grid-template-columns:1fr}
+.tree .opt{text-align:left;font:inherit;font-size:14.5px;padding:12px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.tree .opt::after{content:"→";color:var(--ink2)}
+.tree .opt:hover{color:var(--dial)}
+.tree .ans{background:var(--panel);border-radius:var(--r);padding:16px 18px;margin-top:12px;font-size:14.5px;border-left:3px solid var(--dial)}
+.tree .ans b{display:block;font-size:16px;margin-bottom:4px;font-weight:600}
+.crumb{font-size:12.5px;color:var(--ink2);margin-bottom:4px}
+/* glossary */
+.gl{display:grid;grid-template-columns:1fr;gap:0}
+.gl div{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;font-size:14px;color:var(--ink2)}
+.gl b{display:block;font-size:14.5px;color:var(--ink);font-weight:600}
+@media (min-width:860px){.gl{grid-template-columns:1fr 1fr;column-gap:32px}}
+/* camera */
+.cam,.dialmap{width:100%;height:auto;display:block}.cam text,.dialmap text{font-family:inherit}
+.btnlist{list-style:none;padding:0;margin:8px 0 0;font-size:14.5px}
+.btnlist li{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.btnlist li:first-child{border-top:1px solid var(--ink)}
+.btnlist b{font-weight:600}.btnlist .why{display:block;color:var(--ink2);font-size:13px}
+/* settings */
+.toolbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,58px));background:var(--bg);padding:8px 0;z-index:5}
+@media (min-width:860px){.toolbar{top:0}}
+.sec{font-size:11.5px;font-weight:600;color:var(--ink2);margin:22px 0 2px;letter-spacing:.08em;text-transform:uppercase}
+.row{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;margin:0;font-size:14.5px}
+.row .name{font-weight:600}.row .name span{font-weight:400;color:var(--ink2)}
+.vals{display:flex;gap:16px;flex-wrap:wrap;margin-top:4px;font-size:13px}.vals div{color:var(--ink2)}.vals div b{display:block;color:var(--ink);font-weight:500}.vals div.g b{font-weight:600;border-bottom:2px solid var(--dial);display:inline-block}
+.row .note{margin-top:6px;font-size:13.5px;color:var(--ink2);border-left:2px solid var(--line);padding-left:10px}
+/* ND */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.calc label{font-size:12px;color:var(--ink2);display:block;letter-spacing:.04em;text-transform:uppercase}select{margin-top:4px}
+.result{margin-top:14px;font-size:15px}.result .big{font-size:44px;font-weight:600;line-height:1;color:var(--ink);letter-spacing:-.03em}.result .big small{font-size:14px;font-weight:500;color:var(--ink2);margin-left:8px;letter-spacing:0}
+/* recipes */
+.rgrid{display:grid;grid-template-columns:1fr;gap:0}
+@media (min-width:860px){.rgrid{grid-template-columns:1fr 1fr;column-gap:32px}.recipe.open{grid-column:1/-1}}
+.recipe{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;cursor:pointer}
+.recipe .top{display:grid;grid-template-columns:84px 1fr;gap:14px}
+.recipe .wheel{width:84px;height:84px}.recipe h3{margin:0;font-size:16px;text-transform:none;letter-spacing:-.01em;color:var(--ink)}.recipe .by{font-size:12.5px;color:var(--ink2)}.recipe .mood{font-size:13.5px;margin-top:4px}.recipe .tags{margin-top:6px}
+.rdetail{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}.recipe.open .rdetail{display:block}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;font-size:13px;margin:6px 0}
+@media (min-width:500px){.cgrid{grid-template-columns:repeat(4,1fr)}}
+.cgrid div{display:flex;align-items:center;gap:6px}.cgrid i{width:10px;height:10px;border-radius:2px;display:inline-block}.cgrid b{margin-left:auto;font-weight:600}
+.curve{height:60px;width:100%;max-width:220px;display:block}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r);display:block;background:var(--panel2)}
+.cmp .lab{font-size:12.5px;color:var(--ink2);margin-top:6px;padding:9px 0}
+.cmp select{margin-top:6px;font-size:13px;padding:7px 32px 7px 10px}
+.recipe .thumb{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r);display:block;margin-top:8px;background:var(--panel2)}
+.steps{counter-reset:s;padding-left:0;list-style:none;font-size:14px}.steps li{counter-increment:s;padding:5px 0 5px 30px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:5px;width:20px;height:20px;border-radius:50%;border:1px solid var(--ink);color:var(--ink);font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.partial{font-size:12.5px;color:var(--dial)}
+/* planner */
+.slot{background:transparent;border:0;border-top:1px solid var(--ink);border-radius:0;padding:14px 0;margin:0}
+.slot .head{display:flex;align-items:center;gap:12px}
+.slot .cnum{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex:0 0 auto}
+.slot select{margin:0;flex:1}
+.slotgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px}
+@media (min-width:700px){.slotgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.look{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;margin:6px 0}
+.look .mini{border:0;padding:0;margin:0;min-height:0}
+.look .mini .wheel{width:36px;height:36px}
+.lname{min-width:0;flex:1}
+.luse{font-size:14px;margin-top:8px}
+.camname{font:inherit;font-size:15px;font-weight:500;border:0;border-bottom:1px dashed var(--line);background:transparent;color:var(--ink);width:9.5em;margin-left:6px;padding:2px 0}
+.cammode{font-size:13.5px;margin:6px 0 0}
+.camtip{font-size:13px;margin:4px 0 0;color:var(--ink2)}
+.ndset summary>span{font-size:14.5px;line-height:1.4;padding-right:8px}.ndset p{font-size:14px}
+.lens{padding:12px 14px;margin:12px 0}.lens h3{margin:0;font-size:18px}.lens .eq{font-size:13px;color:var(--ink2);margin:2px 0 6px}
+.lens .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.lens .chip{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.lens .chip.on{border-color:var(--ink)}.lens ul{margin:6px 0 0 18px;padding:0;font-size:14px}.lens li{margin:3px 0}
+.lens .sub{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);margin:10px 0 2px}
+.lens.soon{opacity:.92}.lens .tag{font-size:12px;color:var(--amber)}
+.lensday{font-size:14px;border-top:1px solid var(--line);padding:8px 0}
+.camlens{font-size:13px;margin:4px 0 0}
+.guide{padding:12px 14px;margin:12px 0}.guide h3{margin:0;font-size:18px}
+.thx{border-top:1px solid var(--line);padding:10px 0;font-size:14px}.thx span{color:var(--ink2);font-size:13.5px}.thx a{margin-left:4px}
+.sset{grid-template-columns:minmax(96px,34%) 1fr;font-size:13.5px;margin:6px 0 10px}.sset dt,.sset dd{padding:4px 0}
+.camslot{padding:12px 14px;margin:12px 0}.camhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.camhead h3{margin:0;font-size:20px}
+.camstate{font-size:12px;color:var(--ink2)}.camstate.warn{color:var(--amber)}
+.camwbbox{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}.camlbl{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}.camlbl .ok{color:var(--ink);text-transform:none}
+.camwb{padding:8px 0}.camwb b{font-size:15px}.camwbline{font-size:12.5px;color:var(--ink2)}
+.camrow summary{min-height:44px}.camrow summary>span{font-size:14px;line-height:1.35;padding-right:8px}
+.ldslot h3{margin:22px 0 4px;font-size:18px;color:var(--ink)}
+.ldrow{border-top:1px solid var(--line);padding:10px 0 4px}
+.ldhead{font-size:14.5px}
+.ldwb{font-size:13.5px;margin:4px 0 0}
+.owsdl{display:flex;justify-content:center;width:100%;margin:6px 0 2px;text-decoration:none;box-sizing:border-box}
+.owshint{font-size:12.5px;color:var(--ink2);margin:4px 0 8px;line-height:1.4}
+.lbest{font-size:13.5px;color:var(--ink2);margin-top:2px}
+.lmore{border:0;margin-top:4px}
+.lmore summary{font-size:13px;font-weight:500;padding:6px 0;color:var(--ink)}
+.lmore summary::after{font-size:16px}
+.lmore .thumb{margin-top:4px}
+.lmore summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;border-top:1px solid var(--line);margin-top:6px}
+.lmore summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s;margin-right:6px;font-size:0}
+.lmore[open] summary::after{content:"";transform:rotate(225deg) translate(-2px,-2px)}
+.lmore p{font-size:13.5px;margin:8px 0}
+.lmood{color:var(--ink2)}
+.rtitle{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.fav{border:0;background:transparent;font-size:22px;line-height:1;color:var(--ink2);cursor:pointer;padding:2px 4px;min-width:36px;min-height:36px}
+.fav.on{color:var(--dial)}
+.wbnote{font-size:13px;color:var(--ink2);border-left:2px solid var(--line);padding-left:8px;margin:10px 0 0}
+.lset{margin:4px 0 10px}
+.lh{margin:12px 0 4px;font-size:11px;color:var(--ink2);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.lrows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;font-size:13.5px}
+.lrows div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid var(--line);padding:3px 0}
+.lrows b{font-weight:600}
+.lset .cgrid{font-size:13px}
+.slotgrid h4{margin:0 0 4px;font-size:11px;color:var(--ink2);font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.mini{display:flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--line);border-radius:var(--r);padding:6px 8px;margin:4px 0;font-size:13px;min-height:38px}
+.mini .wheel{width:26px;height:26px;flex:0 0 auto}
+.mini .psel{width:auto;margin:0 0 0 auto;padding:6px 26px 6px 8px;font-size:12px;flex:0 0 auto}
+.mini .x{margin-left:auto;border:0;background:transparent;color:var(--ink2);cursor:pointer;font-size:16px;padding:0 4px}
+.mini.add{color:var(--ink2);cursor:pointer;justify-content:center;border-style:dashed}
+.picker{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.picker.on{display:flex}
+.picker .sheet{background:var(--bg);width:100%;max-width:640px;max-height:80vh;overflow:auto;border-radius:var(--r) var(--r) 0 0;padding:16px 20px calc(16px + env(safe-area-inset-bottom,0px))}
+@media (min-width:860px){.picker{align-items:center}.picker .sheet{border-radius:var(--r)}}
+.picker h3{text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink);margin:0 0 8px}
+.picker .row{display:flex;align-items:center;gap:12px;cursor:pointer;padding:10px 0}.picker .row .wheel{width:40px;height:40px}
+pre.plan{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--panel);border:0;border-radius:var(--r);padding:14px 16px}
+.mpg{display:inline-block;font-size:11.5px;color:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:1px 7px;margin:6px 8px 0 0;letter-spacing:.03em;font-weight:500}
+.gl b .mpg{margin:0 0 0 8px;vertical-align:1px}
+/* menu sim */
+.msim{border:1px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--panel)}
+.msim .mtabs{display:flex;border-bottom:1px solid var(--line)}
+.msim .mtabs button{flex:1;font:inherit;font-size:12px;font-weight:600;padding:10px 4px;border:0;background:transparent;color:var(--ink2);cursor:pointer;letter-spacing:.04em}
+.msim .mtabs button.on{background:var(--ink);color:var(--bg)}
+.msim .mbody{display:grid;grid-template-columns:120px 1fr;min-height:320px}
+.msim .mpages{border-right:1px solid var(--line)}
+.msim .mpages div{padding:9px 10px;font-size:12.5px;cursor:pointer;border-bottom:1px solid var(--line);color:var(--ink2)}
+.msim .mpages div.on{background:var(--bg);color:var(--ink);font-weight:600}
+.msim .mitems div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;font-size:13.5px;border-bottom:1px solid var(--line);cursor:pointer}
+.msim .mitems div.on{background:var(--bg)}
+.msim .mitems div span{color:var(--ink2);text-align:right;flex:0 0 42%}
+.msim .mitems div.on span{color:var(--dial);font-weight:600}
+.msim .mfoot{border-top:1px solid var(--line);padding:8px 12px;font-size:12.5px;color:var(--ink2);min-height:40px}
+.dpad{display:grid;grid-template-columns:repeat(3,48px);gap:6px;justify-content:center;margin:12px auto 0}
+.dpad button{height:44px;font:inherit;font-size:14px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:var(--r);cursor:pointer}
+.dpad .ok{background:var(--ink);color:var(--bg)}
+@media (max-width:420px){.msim .mbody{grid-template-columns:96px 1fr}}
+/* drills */
+.dcard{border-top:1px solid var(--ink);padding:16px 0}
+.dcard .dq{font-size:18px;font-weight:500;letter-spacing:-.01em;margin-bottom:12px}
+.dcard .dctx{font-size:12px;color:var(--ink2);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.dopts{display:grid;gap:6px}
+.dopts button{text-align:left;font:inherit;font-size:14.5px;padding:11px 12px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--ink);cursor:pointer}
+.dopts button.right{border-color:var(--ink);background:var(--panel)}
+.dopts button.wrong{border-color:var(--dial);color:var(--dial)}
+.dwhy{margin-top:10px;font-size:14px;border-left:2px solid var(--dial);padding-left:10px;color:var(--ink2)}
+.dstats{display:flex;gap:16px;font-size:13px;color:var(--ink2);margin:6px 0 10px}
+.dstats b{color:var(--ink);font-weight:600}
+/* pocket cards */
+.pcards{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:860px){.pcards{grid-template-columns:1fr 1fr}}
+.pcard{border:1px solid var(--ink);border-radius:var(--r);padding:12px 14px;font-size:13px;break-inside:avoid}
+.pcard .ph{display:flex;align-items:baseline;gap:8px;border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:8px}
+.pcard .ph b{font-size:18px}.pcard .ph span{color:var(--ink2)}
+.pcard dl{display:grid;grid-template-columns:72px 1fr;gap:3px 8px;margin:0}
+.pcard dt{color:var(--ink2)}.pcard dd{margin:0}
+.simctl .pair button.on,#simMist.on{background:var(--ink);color:var(--bg)}
+.app>*,.side,.content,main,section{min-width:0}
+select{max-width:100%}
+#dialin{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:none;align-items:flex-end;justify-content:center}
+#dialin.on{display:flex}
+#dialin .sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:var(--r) var(--r) 0 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+@media (min-width:860px){#dialin{align-items:center}#dialin .sheet{border-radius:var(--r)}}
+.dibar{height:3px;background:var(--panel2)}.dibar i{display:block;height:100%;background:var(--dial);transition:width .2s}
+.distep{font-size:12px;color:var(--ink2);letter-spacing:.04em}
+.diwheel{width:100%;max-width:300px;display:block;margin:0 auto}
+.dibig{font-size:18px;line-height:1.35;margin:6px 0}.dival{font-size:24px;color:var(--dial)}
+.dinav{display:flex;gap:8px;margin-top:6px}.dinav .btn{flex:1;min-height:48px;font-size:16px}
+.dilist{display:grid;gap:6px;margin:8px 0 4px}.dilist .btn{text-align:left}
+.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}@media (min-width:500px){.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{header.top,nav.tabs,.btn,.dial,.foot{display:none!important}main{padding:0;max-width:none}section{display:none}section#learn{display:block}section#learn > *:not(.pcards):not(#pcH){display:none}.pcards{grid-template-columns:1fr 1fr;gap:8mm}.pcard{font-size:11px}body{background:#fff;color:#000}}
+/* simulator */
+.simlv{position:relative;border:1px solid var(--ink);border-radius:var(--r);overflow:hidden;background:#000}
+.simlv canvas{width:100%;height:auto;display:block}
+.simlv .ovl{position:absolute;left:8px;bottom:6px;color:#fff;font-size:13px;text-shadow:0 0 3px #000;font-variant-numeric:tabular-nums}
+.simlv .ovl b{font-weight:600}
+.simhist{position:absolute;right:8px;top:8px;width:128px;height:30px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.4)}
+.simhist canvas{width:100%;height:100%}
+.meter{position:relative;height:14px;margin:10px 0 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.meter::before{content:"−3";position:absolute;left:0;top:-18px;font-size:11px;color:var(--ink2)}.meter::after{content:"+3";position:absolute;right:0;top:-18px;font-size:11px;color:var(--ink2)}
+.meter i{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--ink2)}
+.meter span{position:absolute;top:-3px;width:3px;height:18px;background:var(--dial);transform:translateX(-50%)}
+.simctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.simctl .w{border:1px solid var(--line);border-radius:var(--r);padding:8px}
+.simctl .w h4{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.simctl .pair{display:flex;gap:4px}
+.simctl .pair button{flex:1;height:40px;font:inherit;font-size:16px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:var(--r);cursor:pointer}
+.simctl .pair button.on{background:var(--ink);color:var(--bg)}
+.simrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.simverdict{margin-top:10px;font-size:14px;border-left:2px solid var(--dial);padding-left:10px}
+@media (max-width:420px){.simctl{grid-template-columns:1fr 1fr}}
+/* course + progress */
+.pbar{height:3px;background:var(--panel2);margin:14px 0 8px}.pbar i{display:block;height:100%;background:var(--dial);transition:width .3s}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;color:var(--ink2)}.prow b{color:var(--ink)}
+.cstep{display:grid;grid-template-columns:22px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+.cstep input{width:18px;height:18px;margin-top:2px;accent-color:var(--ink)}
+.cstep b{display:block;font-weight:500}.cstep span{color:var(--ink2);font-size:13.5px}
+.cstep.done b{text-decoration:line-through;color:var(--ink2)}
+.ccheck{margin-top:12px;background:var(--panel);border-radius:var(--r);padding:12px 14px}
+.ccheck.locked{opacity:.6}
+.hot .hit{fill:transparent;pointer-events:all}.hot{cursor:pointer}
+.foot{font-size:12.5px;color:var(--ink2);margin-top:40px;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:420px){.btnlist li{grid-template-columns:84px 1fr}.kv{grid-template-columns:100px 1fr}}
+@media (prefers-reduced-motion:reduce){section.on{animation:none}}
+</style>
+</head>
+<body>
+<div class="topmenu" id="topMenu" hidden>
+<button id="mUpd">Check for updates<span id="mUpdMsg" role="status"></span></button>
+<button id="theme">Light or dark screen</button>
+<button id="mBack">Backup your progress</button>
+<button id="mThanks">Thank you page</button>
+</div>
+<div class="app">
+<div class="side">
+<header class="top"><div class="in">
+<div class="brand"><div class="mark"></div><h1>OM-3<small>Field Guide</small></h1><button class="tbtn" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="topMenu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button></div>
+<div class="modesw" id="modesw" role="group" aria-label="Field or Learn"><button data-m="field">Field</button><button data-m="learn">Learn</button></div>
+<p class="modehint" id="modeHint"></p>
+<div class="dial" id="dial" aria-label="Custom slot"></div>
+</div></header>
+<nav class="tabs" id="tabs">
+<a href="#overview" class="on" data-s="overview"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>Overview</a>
+<a href="#buttons" data-s="buttons"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><circle cx="12" cy="12.5" r="3"/><path d="M8 3h8"/></svg>Buttons</a>
+<a href="#workflow" data-s="workflow"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3-4"/></svg>Shoot</a>
+<a href="#sims" data-s="sims"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18"/><path d="M3 12h18"/></svg>Looks</a>
+<a href="#planner" data-s="planner"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M16.5 13v7M13 16.5h7"/></svg>Slots</a>
+<a href="#lenses" data-s="lenses"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 4v4M20 12h-4"/></svg>Lenses</a>
+<a href="#focus" data-s="focus"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="12" height="9" rx="1"/><rect x="7" y="8" width="12" height="9" rx="1"/><path d="M10 11h6"/></svg>Focus</a>
+<a href="#guide" data-s="guide"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</a>
+<a href="#thanks" data-s="thanks"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Thanks</a>
+<a href="#settings" data-s="settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg>McAughtry</a>
+<a href="#nd" data-s="nd"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" opacity=".5"/></svg>ND</a>
+<a href="#course" data-s="course"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H4z"/><path d="M8 21h8M12 17v4M8 9l3 3 5-5"/></svg>Course</a>
+<a href="#sim" data-s="sim"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15l3-4 2 3 2-2 3 3"/></svg>Sim</a>
+<a href="#menu" data-s="menu"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11"/></svg>Menu</a>
+<a href="#drills" data-s="drills"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 18.2l.9-5.5-4-3.9L9.5 8z"/></svg>Drills</a>
+<a href="#learn" data-s="learn"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4z"/><path d="M20 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>Learn</a>
+</nav>
+</div>
+<div class="content"><main>
+<section id="overview" class="on">
+<div id="progress"></div>
+<div class="hero">
+<h2>One camera, five personalities,<br>twenty-four looks.</h2>
+<p class="lead">The OM-3 stores a complete camera inside each custom slot — exposure, focus, buttons, display, and its own set of colour and mono recipes. Learn the structure once and the 400 menu items stop mattering.</p>
+</div>
+<div class="card" style="padding:10px">
+<svg class="sysmap" viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System map: mode dial selects a slot; each slot holds settings plus colour and mono recipes; creative dial picks the look">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--ink2)"/></marker></defs>
+<!-- mode dial -->
+<circle cx="52" cy="60" r="38" fill="var(--panel2)"/><circle cx="52" cy="60" r="26" fill="var(--panel)" stroke="var(--line)"/>
+<text x="52" y="57" text-anchor="middle" font-size="9" fill="var(--ink2)">mode</text><text x="52" y="68" text-anchor="middle" font-size="9" fill="var(--ink2)">dial</text>
+<g id="mapSlots" font-size="8.5" font-weight="600" fill="var(--ink)" text-anchor="middle">
+<text x="52" y="30">C1</text><text x="77" y="42">C2</text><text x="84" y="64">C3</text><text x="74" y="86">C4</text><text x="52" y="94">C5</text></g>
+<text x="20" y="42" font-size="8" fill="var(--ink2)">M</text><text x="16" y="66" font-size="8" fill="var(--ink2)">B</text>
+<!-- arrow -->
+<path d="M95 60 H128" stroke="var(--ink2)" stroke-width="1.2" marker-end="url(#ar)"/>
+<!-- slot box -->
+<rect x="132" y="12" width="150" height="130" rx="12" fill="var(--panel)" stroke="var(--line)"/>
+<text id="mapSlotName" x="207" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">C1 · Landscape</text>
+<g font-size="8.5" fill="var(--ink2)">
+<text x="144" y="50">exposure · mode, ISO</text>
+<text x="144" y="63">autofocus · mode, target</text>
+<text x="144" y="76">buttons · what each one does</text>
+<text x="144" y="89">drive · display</text></g>
+<rect x="142" y="98" width="62" height="34" rx="7" fill="var(--teal-bg)"/><text x="173" y="112" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--ink)">4 colour</text><text x="173" y="124" text-anchor="middle" font-size="8" fill="var(--ink2)">recipes</text>
+<rect x="210" y="98" width="62" height="34" rx="7" fill="var(--panel2)"/><text x="241" y="112" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--ink)">4 mono</text><text x="241" y="124" text-anchor="middle" font-size="8" fill="var(--ink2)">recipes</text>
+<!-- creative dial -->
+<path d="M286 115 H318" stroke="var(--ink2)" stroke-width="1.2" marker-end="url(#ar)"/>
+<circle cx="330" cy="115" r="22" fill="var(--panel2)"/><circle cx="330" cy="115" r="14" fill="var(--panel)" stroke="var(--line)"/>
+<text x="330" y="118" text-anchor="middle" font-size="7" fill="var(--ink2)">creative</text>
+<text x="330" y="150" text-anchor="middle" font-size="8" fill="var(--ink2)">COLOR / MONO</text>
+<!-- bottom row: outputs -->
+<path d="M207 142 V165" stroke="var(--ink2)" stroke-width="1.2" marker-end="url(#ar)"/>
+<rect x="60" y="170" width="294" height="48" rx="12" fill="var(--amber-bg)"/>
+<text x="207" y="190" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">RAW always · JPEG carries the look</text>
+<text x="207" y="206" text-anchor="middle" font-size="8.5" fill="var(--ink2)">5 slots × (4 colour + 4 mono) + 4 + 4 on the dial = 24 of each</text>
+</svg>
+</div>
+<h3>How this guide works</h3>
+<div class="card" style="padding:10px 0 4px">
+<svg class="sysmap" viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flow: configure a slot, load looks, shoot, learn">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--ink2)"/></marker></defs>
+<g font-size="9" text-anchor="middle">
+<rect x="4" y="20" width="76" height="52" rx="4" fill="var(--panel)"/><text x="42" y="40" font-weight="600" fill="var(--ink)">1 · Settings</text><text x="42" y="54" fill="var(--ink2)">the slot's rules</text><text x="42" y="65" fill="var(--ink2)">(Settings guide)</text>
+<path d="M82 46H94" stroke="var(--ink2)" marker-end="url(#ar2)"/>
+<rect x="96" y="20" width="76" height="52" rx="4" fill="var(--panel)"/><text x="134" y="40" font-weight="600" fill="var(--ink)">2 · Looks</text><text x="134" y="54" fill="var(--ink2)">recipes loaded</text><text x="134" y="65" fill="var(--ink2)">into the slot</text>
+<path d="M174 46H186" stroke="var(--ink2)" marker-end="url(#ar2)"/>
+<rect x="188" y="20" width="76" height="52" rx="4" fill="var(--ink)"/><text x="226" y="40" font-weight="600" fill="var(--bg)">3 · Shoot</text><text x="226" y="54" fill="var(--bg)" opacity=".8">buttons · tree</text><text x="226" y="65" fill="var(--bg)" opacity=".8">procedures · ND</text>
+<path d="M266 46H278" stroke="var(--ink2)" marker-end="url(#ar2)"/>
+<rect x="280" y="20" width="76" height="52" rx="4" fill="var(--panel)"/><text x="318" y="40" font-weight="600" fill="var(--ink)">4 · Learn</text><text x="318" y="54" fill="var(--ink2)">lessons · glossary</text><text x="318" y="65" fill="var(--ink2)">manual pages</text>
+<text x="180" y="100" fill="var(--ink2)">C1–C5 at the top switch the page to one slot</text>
+</g></svg>
+</div>
+<h3>Which slot, when?</h3>
+<div class="card teal">
+<p><b>Everyday walking around:</b> plain A with Auto ISO. You choose the aperture, the camera does the rest.</p>
+<p><b>C1 · A</b> for views. <b>C4 · A</b> for close-ups. In both, how much is sharp matters most.</p>
+<p><b>C2 · S</b> for birds. <b>C3 · S</b> for street when movement matters: frozen or blurred on purpose.</p>
+<p style="margin:0"><b>C5 · M</b> for night with the camera on something solid.</p>
+</div>
+<h3>This slot</h3>
+<div class="card teal" id="genreIntro"></div>
+<h3>How the camera fits together</h3>
+
+<details open><summary>1. The mode dial: plain modes and C1 to C5</summary><div class="body">
+<p>P, A, S, M and B are the plain modes. C1 to C5 are your saved setups: each one brings back its mode, focus, drive, buttons and looks in one turn of the dial.</p>
+<p>What you change while shooting in a slot is forgotten when you turn away, unless you save it (Custom Mode › C# › Assign › Set). That is good: a slot always starts the same.</p>
+</div></details>
+<details><summary>2. The two dials</summary><div class="body">
+<p><b>Rear dial</b>, under your thumb: the thing the mode is named for. Aperture in A, shutter speed in S. In M it is shutter speed.</p>
+<p><b>Front dial</b>, around the shutter button: brighter or darker in A and S. In M it is the aperture.</p>
+<p>This is how the camera comes from the factory. If yours does something else, a dial was given another job in MENU › Gear › Dial Settings.</p>
+</div></details>
+<details><summary>3. The CP button</summary><div class="body">
+<p>Press it to bring back the last computational mode you used. Hold it and turn a dial to choose: High Res, Live ND, Live GND, Focus Stacking, HDR or Multiple Exposure. Check it is off again when you finish.</p>
+<p>Focus bracketing is not on this button. It is in MENU › Camera 2 › Bracketing.</p>
+</div></details>
+<details><summary>4. Focusing: half-press or thumb</summary><div class="body">
+<p>Both the shutter half-press and the AF-ON button focus. Start with the half-press. If you want to focus once and then recompose, lesson 3 shows how to move focusing to your thumb only.</p>
+</div></details>
+<details><summary>5. The Creative Dial and your looks</summary><div class="body">
+<p>On the front of the camera. COLOR and MONO hold four looks each, and every C slot has its own set. Shoot RAW + JPEG: the JPEG carries the look, the RAW is a safety net.</p>
+<p>White balance is not part of a look, so check it when you switch looks. Slots › In my camera shows which one to use.</p>
+</div></details>
+
+</section><section id="buttons">
+<h2>Buttons · <span id="bGenre"></span></h2>
+<p class="muted">Drawn from the manual's parts pages (p.23–24), as you hold the camera. Tap any part to see what it does. This is how the camera comes from the factory (p.339). If a button on yours does something else, it was given another job.</p>
+<div class="card" style="padding:8px 0"><svg class="cam" viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OM-3 rear, as held">
+<defs><style>.hot{cursor:pointer}.hot .hit{fill:transparent}.hot.on .pt{stroke:var(--dial);stroke-width:2}.hot.on text.tag{fill:var(--dial)}</style></defs>
+<!-- body -->
+<path d="M14 62 h392 a10 10 0 0 1 10 10 v206 a12 12 0 0 1 -12 12 h-388 a12 12 0 0 1 -12 -12 v-206 a10 10 0 0 1 10 -10z" fill="var(--panel2)"/>
+<!-- top plate hint -->
+<path d="M30 62 v-12 a6 6 0 0 1 6 -6 h120 l14 -14 h40 l14 14 h150 a6 6 0 0 1 6 6 v12" fill="none" stroke="var(--line)"/>
+<!-- EVF -->
+<rect x="172" y="34" width="68" height="34" rx="6" fill="var(--panel)" stroke="var(--line)"/><rect x="186" y="42" width="40" height="20" rx="4" fill="var(--ink)"/>
+<g class="hot" data-id="evf"><rect class="hit" fill="transparent" pointer-events="all" x="172" y="30" width="68" height="40"/></g>
+<g class="hot" data-id="hotshoe"><rect x="188" y="26" width="36" height="8" rx="2" fill="var(--panel)" stroke="var(--line)" class="pt"/><rect class="hit" fill="transparent" pointer-events="all" x="184" y="20" width="44" height="16"/></g>
+<!-- monitor -->
+<g class="hot" data-id="monitor"><rect x="30" y="78" width="200" height="140" rx="4" fill="var(--bg)" stroke="var(--line)" class="pt"/><text x="130" y="152" text-anchor="middle" font-size="11" fill="var(--ink2)">monitor</text></g>
+<!-- erase, playback below monitor-right -->
+<g class="hot" data-id="erase"><circle cx="256" cy="246" r="9" fill="var(--panel)" stroke="var(--line)" class="pt"/><text x="256" y="250" text-anchor="middle" font-size="8" fill="var(--ink)">🗑</text><circle class="hit" fill="transparent" pointer-events="all" cx="256" cy="246" r="16"/></g>
+<g class="hot" data-id="play"><circle cx="384" cy="246" r="9" fill="var(--panel)" stroke="var(--line)" class="pt"/><text x="384" y="250" text-anchor="middle" font-size="8" fill="var(--ink)">▶</text><circle class="hit" fill="transparent" pointer-events="all" cx="384" cy="246" r="16"/></g>
+<!-- right cluster -->
+<g class="hot" data-id="cp"><rect x="254" y="78" width="30" height="16" rx="3" fill="var(--panel)" stroke="var(--line)" class="pt"/><text x="269" y="90" text-anchor="middle" font-size="9" font-weight="600" fill="var(--ink)">CP</text><rect class="hit" fill="transparent" pointer-events="all" x="248" y="72" width="42" height="42"/></g>
+<g class="hot" data-id="lever"><path d="M300 86 h26" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/><rect x="298" y="80" width="12" height="12" rx="3" fill="var(--ink)" class="pt"/><text x="313" y="106" text-anchor="middle" font-size="7.5" fill="var(--ink2)">Fn lever</text><rect class="hit" fill="transparent" pointer-events="all" x="292" y="72" width="42" height="42"/></g>
+<g class="hot" data-id="afon"><circle cx="372" cy="90" r="15" fill="var(--panel)" stroke="var(--line)" class="pt"/><text x="372" y="93" text-anchor="middle" font-size="8" font-weight="600" fill="var(--ink)">AF-ON</text><circle class="hit" fill="transparent" pointer-events="all" cx="372" cy="90" r="22"/></g>
+<g class="hot" data-id="menu"><rect x="250" y="130" width="46" height="18" rx="3" fill="var(--panel)" stroke="var(--line)" class="pt"/><text x="273" y="143" text-anchor="middle" font-size="8.5" fill="var(--ink)">MENU</text><rect class="hit" fill="transparent" pointer-events="all" x="246" y="126" width="54" height="26"/></g>
+<g class="hot" data-id="info"><rect x="362" y="130" width="40" height="18" rx="3" fill="var(--panel)" stroke="var(--line)" class="pt"/><text x="382" y="143" text-anchor="middle" font-size="8.5" fill="var(--ink)">INFO</text><rect class="hit" fill="transparent" pointer-events="all" x="358" y="126" width="48" height="26"/></g>
+<g class="hot" data-id="pad"><circle cx="320" cy="186" r="34" fill="var(--panel)" stroke="var(--line)" class="pt"/>
+<text x="320" y="164" text-anchor="middle" font-size="9" fill="var(--ink2)">▲</text><text x="320" y="214" text-anchor="middle" font-size="9" fill="var(--ink2)">▼</text><text x="295" y="190" text-anchor="middle" font-size="9" fill="var(--ink2)">◀</text><text x="345" y="190" text-anchor="middle" font-size="9" fill="var(--ink2)">▶</text>
+<path class="hit" fill="transparent" pointer-events="all" d="M320 152 a34 34 0 1 1 -0.1 0z"/></g>
+<g class="hot" data-id="ok"><circle cx="320" cy="186" r="12" fill="var(--bg)" stroke="var(--line)" class="pt"/><text x="320" y="189" text-anchor="middle" font-size="7" fill="var(--ink)">OK</text><circle class="hit" fill="transparent" pointer-events="all" cx="320" cy="186" r="12"/></g>
+
+
+</svg></div>
+<div class="card" style="padding:8px 0;margin-top:0"><svg class="dialmap" viewBox="0 0 420 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OM-3 top plate, as held">
+<path d="M14 150 v-66 a10 10 0 0 1 10 -10 h118 l14 -22 h108 l14 22 h118 a10 10 0 0 1 10 10 v66z" fill="var(--panel2)"/>
+<text x="150" y="160" text-anchor="middle" font-size="8" fill="var(--ink2)">front of camera ↓</text>
+<!-- left: power lever, photo/video dial, LV -->
+<g class="hot" data-id="power"><path d="M40 92 h30" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" class="pt"/><text x="55" y="80" text-anchor="middle" font-size="8" fill="var(--ink2)">ON/OFF</text><rect class="hit" fill="transparent" pointer-events="all" x="30" y="70" width="50" height="30"/></g>
+<g class="hot" data-id="pvdial"><circle cx="56" cy="118" r="18" fill="var(--panel)" stroke="var(--line)" class="pt"/><text x="56" y="116" text-anchor="middle" font-size="7" fill="var(--ink)">📷 🎬</text><text x="56" y="125" text-anchor="middle" font-size="6.5" fill="var(--ink2)">S&amp;Q</text><circle class="hit" fill="transparent" pointer-events="all" cx="56" cy="118" r="22"/></g>
+<g class="hot" data-id="lv"><circle cx="100" cy="122" r="9" fill="var(--panel)" stroke="var(--line)" class="pt"/><text x="100" y="125" text-anchor="middle" font-size="7" fill="var(--ink)">|O|</text><circle class="hit" fill="transparent" pointer-events="all" cx="100" cy="122" r="16"/></g>
+<!-- centre: hot shoe / EVF hump -->
+<rect x="186" y="60" width="48" height="14" rx="2" fill="var(--panel)" stroke="var(--line)"/><text x="210" y="70" text-anchor="middle" font-size="7" fill="var(--ink2)">hot shoe</text>
+<text x="210" y="100" text-anchor="middle" font-size="8" fill="var(--ink2)">stereo mic</text>
+<!-- right: mode dial (back), rear dial, Fn, movie, shutter+front dial -->
+<g class="hot" data-id="mode"><circle cx="372" cy="98" r="24" fill="var(--panel)" stroke="var(--line)" class="pt"/><circle cx="372" cy="98" r="5" fill="var(--panel2)" stroke="var(--line)"/>
+<g font-size="6.5" fill="var(--ink2)" text-anchor="middle"><text x="372" y="80">C1</text><text x="387" y="86">C2</text><text x="393" y="100">C3</text><text x="387" y="113">C4</text><text x="372" y="120">C5</text><text x="356" y="113">B</text><text x="351" y="100">M</text><text x="356" y="86">S</text></g><circle id="modeDot" cx="372" cy="76" r="2.5" fill="var(--dial)"/><circle class="hit" fill="transparent" pointer-events="all" cx="372" cy="98" r="26"/></g>
+<g class="hot" data-id="rear"><circle cx="318" cy="84" r="16" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="2 2" class="pt"/><text x="318" y="82" text-anchor="middle" font-size="6.5" fill="var(--ink2)">rear</text><text id="rearLab" x="318" y="91" text-anchor="middle" font-size="7.5" font-weight="600" fill="var(--ink)">Aperture</text><circle class="hit" fill="transparent" pointer-events="all" cx="318" cy="84" r="20"/></g>
+<g class="hot" data-id="movie"><circle cx="294" cy="118" r="7" fill="var(--panel)" stroke="var(--line)" class="pt"/><circle cx="294" cy="118" r="3" fill="#C8382B"/><circle class="hit" fill="transparent" pointer-events="all" cx="294" cy="118" r="13"/></g>
+<g class="hot" data-id="fn"><circle cx="318" cy="112" r="7" fill="var(--panel)" stroke="var(--line)" class="pt"/><text x="318" y="115" text-anchor="middle" font-size="6" font-weight="600" fill="var(--ink)">Fn</text><circle class="hit" fill="transparent" pointer-events="all" cx="318" cy="112" r="12"/></g>
+<g class="hot" data-id="shutter"><circle cx="358" cy="130" r="17" fill="none" stroke="var(--line)" stroke-dasharray="2 2"/><circle cx="358" cy="130" r="10" fill="var(--panel)" stroke="var(--ink)" class="pt"/><text x="358" y="156" text-anchor="middle" font-size="7" fill="var(--ink2)">shutter · front dial</text><circle class="hit" fill="transparent" pointer-events="all" cx="358" cy="130" r="18"/></g>
+<g class="hot" data-id="front"><text id="frontLab" x="358" y="166" text-anchor="middle" font-size="7.5" font-weight="600" fill="var(--ink)">Shutter</text><rect class="hit" fill="transparent" pointer-events="all" x="330" y="150" width="56" height="18"/></g>
+<g class="hot" data-id="creative"><circle cx="372" cy="22" r="0"/><rect x="300" y="4" width="112" height="40" rx="6" fill="var(--panel)" stroke="var(--line)" class="pt"/><circle cx="330" cy="24" r="14" fill="var(--bg)" stroke="var(--line)"/><text x="330" y="27" text-anchor="middle" font-size="6" fill="var(--ink2)">COLOR</text><text x="378" y="20" text-anchor="middle" font-size="7.5" font-weight="600" fill="var(--ink)">Creative Dial</text><text x="378" y="31" text-anchor="middle" font-size="6.5" fill="var(--ink2)">front face, this side</text><rect class="hit" fill="transparent" pointer-events="all" x="300" y="4" width="112" height="40"/></g>
+</svg></div>
+<div class="card teal" id="partinfo" data-id="afon"></div>
+<h3>What each button does</h3>
+<ul class="btnlist" id="btnlist"></ul>
+<h3>What the two dials do</h3>
+<div class="seg" id="modeSeg"><button data-dm="P">P</button><button data-dm="A">A</button><button data-dm="S">S</button><button data-dm="M">M</button><button data-dm="B">B</button></div>
+<div class="card amber" id="leverCard"></div>
+</section><section id="workflow">
+<h2>Shoot</h2>
+<div class="card">
+<h3 style="margin-top:0">Standing in front of a scene?</h3>
+<div class="tree" id="tree"></div>
+</div>
+<h3>Your settings · <span id="wSlot"></span></h3>
+<div id="wSet"></div>
+<h3>Step by step · <span id="wGenre"></span></h3>
+<p class="muted" style="font-size:13px">Written for how your own C1–C5 are set up. Pick a slot at the top to change the page. Exposures are starting points; adjust them to what you see.</p>
+<div id="wf"></div>
+</section><section id="sims">
+<h2>Looks</h2>
+<p>A look is one recipe for the Creative Dial. The OM-3 exposes the Pen-F colour engine: twelve hue saturations numbered 0–11 clockwise from Yellow (0 Yellow, 1 Yellow-Red, 2 Red, 3 Red-Magenta, 4 Magenta, 5 Magenta-Blue, 6 Blue, 7 Blue-Cyan, 8 Cyan, 9 Green-Cyan, 10 Green, 11 Green-Yellow), a three-point curve, sharpness, contrast, and — in COLOR mode — four slots that save to a custom mode. These are the community's best recipes, drawn as colour wheels so you can read a look before you dial it in.</p>
+<div class="card teal">
+<h3 style="margin-top:0">Loading a recipe</h3>
+<ol class="steps">
+<li>Creative Dial to <b>COLOR</b> (or <b>MONO</b>), press OK, pick the base profile the recipe names.</li>
+<li>Press INFO to reach the colour wheel; set the 12 values clockwise from Yellow (position 0).</li>
+<li>Next screen: Shadow / Midtone (INFO) / Highlight, then Shading, Sharpness, Contrast.</li>
+<li>White balance and the A/G or A/M shift live outside the profile — set them on the SCP.</li>
+<li>Save the whole state to a spare C-slot. The WB shift only survives that way.</li>
+</ol>
+<p class="muted" style="font-size:13px;margin:4px 0 0">Shift axes: amber–blue (front dial) and green–magenta (rear dial). A3 G1 = 3 toward amber, 1 toward green; A−2 = B2. The shift is stored per WB mode, so two looks in one slot need different WB modes (manual p.234).</p>
+</div>
+<div class="card" style="padding:10px 12px">
+<h3 style="margin:4px 0 8px">Preview a look</h3>
+<div id="compare"></div>
+<p class="muted" style="font-size:12.5px;margin:8px 0 0">An approximation of the engine — hue saturation, curve, contrast, WB shift, mono filter and grain — rendered in the browser. Use it to compare looks against each other, not as a promise of the camera's exact output. Pick the Tokyo scene for the night looks, or load one of your own photos — every card's preview below follows the scene you choose.</p>
+</div>
+<div class="toolbar" style="position:static">
+<div class="chips" id="rchips"></div>
+<div class="chips" id="achips"></div>
+</div>
+<div class="count" id="rcount"></div>
+<div class="rgrid" id="rgrid"></div>
+<h3>Base profiles</h3>
+<div class="card" id="bases"></div>
+<h3>Further reading</h3>
+<ul style="font-size:14px;padding-left:18px">
+<li><a href="https://om-recipes.com">om-recipes.com</a> — Ian Will's searchable library with downloadable recipe files.</li>
+<li><b>Every look here has its own file</b>: open a look and tap <b>Download for OM Workspace</b>. It loads the same way as an om-recipes Recipe image.</li>
+<li><a href="https://om-recipes.com/how-to/camera-from-jpg">Load a recipe without dialling it in</a> — om-recipes' guide: download a recipe's <b>Recipe image (.jpg)</b>, then OM Workspace → Camera → Load Color/Monochrome Profile over USB. It does not copy white balance, so set that by hand.</li>
+<li><a href="https://om-recipes.com/how-to/om-workspace">Apply a look to your RAW files</a> — the recipe's <b>OM Workspace file (.oes)</b> applies the same look to RAWs in OM Workspace, many at once.</li>
+<li><a href="https://androidfanman.github.io/caduceus-om3/#films">Caduceus for OM-3</a> — unofficial firmware that adds 20 film looks (CineStill 800T, Kodachrome 64 and more), per-film settings and crop modes, plus the LookLab previewer. <b>Experimental:</b> firmware 1.1 only, may affect the warranty, and can freeze the camera. For later, not before a trip. <a href="https://github.com/androidfanman/caduceus-om3">Source and photo-code kit</a>.</li>
+<li><a href="https://cameraderie.org/threads/i-made-a-software-to-find-settings-that-match-the-jpeg-output-between-cameras.56900/">ibd's calibrated Fuji matches</a> — Provia, Velvia, Astia, Classic Chrome, Pro Neg, Classic Neg, Eterna, Acros, fitted with ColorChecker optimisation (table in the thread's PDF).</li>
+<li><a href="http://myolympusomd.blogspot.com/p/olympus-pen-f-color-profiles.html">VideoPic's colour profiles</a> — the long-form explanation of "chrome" and how the colour engine works.</li>
+<li><a href="https://explore.omsystem.com/us/en/creative-recipes">OM System Creative Recipes</a> — official downloads that load from a JPEG's EXIF.</li>
+</ul>
+</section><section id="planner">
+<h2>In my camera</h2>
+<p class="muted" style="font-size:13.5px">What is loaded where, and the white balance each dial position needs. Tick each WB as you set it on the camera. Open a look for its settings.</p>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 8px"><span class="muted" id="camCount" style="font-size:13px"></span><button class="btn small" id="camAll">Mark all WB done</button></div><p class="muted" style="font-size:12.5px;margin:0 0 6px">The name beside each slot is the Custom Mode Name on the camera. Tap it to change it to match yours.</p>
+<div id="camList"></div>
+<h2 style="margin-top:28px">Slot planner</h2>
+<div class="card teal"><b>What this page is for.</b> The Settings guide tells you how each slot behaves (exposure, focus, buttons). This page adds the second half: which looks live inside that slot. A slot keeps its own four colour and four mono profiles, so C3 Street can carry a Kodachrome and a Tri-X that C1 Landscape never sees. Choose them here, press <i>Build loading sequence</i>, and you get the exact order to dial everything into the camera and save it to the slot. Saved on this device.<br><br><b>Fastest start:</b> tap <i>Load recommended plan</i>. It fills C1 Landscape (Soft, Chrome, High Noon) and C3 Street (OMTC Warm by day, Tokyo Cyberpunk at night, Tokyo Noir, HP5-ish), each with its profile number and WB mode, and prints the checklist. Each look's profile number can be changed with its menu.<br><br><b>Six places, not five:</b> C1–C5 each keep their own looks and white balance, and P/A/S/M/B share a sixth set — the last card, for tasting new looks.</div>
+<div id="slots"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+<button class="btn primary" id="planPreset">Load recommended plan</button>
+<button class="btn primary" id="planFull">Load full camera plan (every look)</button>
+<button class="btn" id="planBtn">Build loading sequence</button>
+<button class="btn" id="planReset">Reset</button>
+</div>
+<div id="planOut"></div>
+<h3 id="loaded">Loaded in camera</h3>
+<div class="card teal"><p style="font-size:14px;margin:0">Your record of what is really in the camera. For each look in your plan: download its file, load it with OM Workspace (Camera › Load Color/Monochrome Profile, camera on USB in <b>MTP</b>), then set the white balance by hand. Tick both as you go. Learn › lesson 11 has the full steps.</p>
+<p class="muted" style="font-size:13px;margin:8px 0 0">White balance belongs to the dial position: looks in one slot that need different WB use different WB modes (Auto, a preset or Custom Kelvin), each with its own shift.</p></div>
+<p style="font-size:13.5px;margin:8px 0 0">Want every look in the camera? Press <b>Load full camera plan</b> above: 24 colour and all 10 mono looks, each given a slot and profile number, grouped so looks in one dial position can share its white balance. Velvia 100 (VideoPic) is left out because only 24 colour places exist; swap it in for anything you don't want.</p>
+<div class="muted" id="loadedCount" style="font-size:13px;margin:8px 0"></div>
+<div id="loadedList"></div>
+<button class="btn small" id="loadedClear" style="margin-top:10px">Clear ticks</button>
+<p class="muted" style="font-size:13px">Discipline: more than two colour and one mono per slot and you'll stop recognising them in the field. The grid lets you fill eight; it doesn't mean you should.</p>
+</section>
+<div id="dialin" role="dialog" aria-modal="true" aria-label="Dial in a look"><div class="sheet"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div id="diHead"></div><button class="btn small" id="diClose" aria-label="Close">Close</button></div><div class="dibar"><i id="diBar"></i></div><div class="distep" id="diStep"></div><div id="diBody"></div><div class="dinav"><button class="btn" id="diPrev">Back</button><button class="btn primary" id="diNext">Next</button></div></div></div><div class="picker" id="picker"><div class="sheet"><h3 style="margin:0 0 8px" id="pickTitle">Choose a look</h3><div id="pickList"></div><button class="btn" style="margin-top:10px;width:100%" id="pickClose">Cancel</button></div></div><section id="lenses">
+<h2>My lenses</h2>
+<p class="muted" style="font-size:13.5px">What each lens is for, which dial position suits it, and what to change when you put it on. None of these lenses has its own stabiliser, so the OM-3's body stabiliser does the work: about 6.5 stops, so 1/4–1/2 s is reliable handheld with a braced stance.</p>
+<div id="lensList"></div>
+<h3 style="margin-top:22px">Lens by Tokyo area</h3>
+<div id="lensDays"></div>
+<p class="muted" style="font-size:12.5px">The first number on each card is the 35mm equivalent: twice the lens's real focal length on the OM-3.</p>
+</section><section id="focus">
+<h2>Focus stacking and focus bracketing</h2>
+<p style="font-size:14.5px">Close up, only a thin slice is sharp, even at f/8. Both features take a burst and move the focus a little each frame. <b>Focus Stacking</b> takes shots in front of and behind where you focused, so focus just behind the front edge. <b>Focus BKT</b> starts where you focused and steps away, so focus on the nearest part.</p>
+<div class="card">
+<h3 style="margin-top:0">Which one?</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Focus Stacking</th><th>Focus BKT</th></tr></thead><tbody>
+<tr><td>Where</td><td>CP button</td><td>MENU › Camera 2 › Bracketing › Focus BKT</td></tr>
+<tr><td>Result</td><td>One merged JPEG in camera (cropped ~7%)</td><td>All the frames; you merge on the Mac</td></tr>
+<tr><td>Shots</td><td>3–15</td><td>up to 999</td></tr>
+<tr><td>Your lenses</td><td>60mm macro and 12-40</td><td>All of them: 9mm, 12-40, 20mm, 45mm, 60mm, 75mm</td></tr>
+<tr><td>Best for</td><td>Quick results, small subjects</td><td>Deeper subjects, landscapes near-to-far, RAW editing</td></tr>
+</tbody></table></div>
+<p class="muted" style="font-size:13px;margin-bottom:0">Both use the electronic shutter, so wind, people and flickering lights spoil them. Don't touch focus or zoom once the burst starts. Focus differential (1–10) is the step between frames: small for close, larger for far.</p>
+</div>
+<h3>Set-ups to try</h3>
+<details class="lmore ndset"><summary><span><b>Small objects, in camera</b> · gachapon toys, charms, ema plaques<br><span class="camwbline">60mm macro · f/4–5.6 · Focus Stacking · 10 shots · differential 2–3</span></span></summary>
+<p>Set the lens's limiter switch to 0.19–0.4 m and move in until the subject fills the frame. No macro lens with you? Use the 12-40 at 40 mm, as close as it focuses, 8 shots, differential 3. Brace on a table or the Gorillapod, 2-second timer. Keep the subject inside the frame on screen because the result is cropped. If the back is soft, add shots or raise the differential to 4–5.</p></details>
+<details class="lmore ndset"><summary><span><b>Food on the counter</b> · ramen, sushi, a bento<br><span class="camwbline">45mm or 12-40 · f/2.8–4 · Focus BKT · 10–15 shots · differential 3–4</span></span></summary>
+<p>A short burst from the near edge of the bowl to the back. With the 45mm you keep the restaurant soft behind while the whole bowl is sharp. Elbows on the counter is enough support at 1/60 s or faster.</p></details>
+<details class="lmore ndset"><summary><span><b>Wide close-up with the scene behind</b> · a lantern with the street beyond<br><span class="camwbline">9mm · f/2.8–4 · Focus BKT · 8–15 shots · differential 5</span></span></summary>
+<p>Get within 10–20 cm of the lantern, sign or plant, focus on it, and let the bracket run out to infinity. The merge gives you a sharp foreground and a sharp street. A Gorillapod helps; handheld works in good light at 1/125 s or faster.</p></details>
+<details class="lmore ndset"><summary><span><b>Landscape near to far</b> · rocks or flowers in front, mountains or skyline behind<br><span class="camwbline">9mm or 12-40 · f/5.6 · Focus BKT · 5–8 shots · differential 6–8</span></span></summary>
+<p>Sharper than stopping down to f/16, where diffraction softens everything. Focus on the nearest thing, bracket, and the camera stops on its own when it reaches infinity.</p></details>
+<details class="lmore ndset"><summary><span><b>Flowers and insects</b> · Ueno Park, shrine gardens<br><span class="camwbline">60mm macro · f/4–5.6 · Focus Stacking 10 shots, or Focus BKT 20–30 · differential 2–3</span></span></summary>
+<p>Stack only what is keeping still: a resting insect early in the day, or a flower with no breeze. If it moves, take single shots in a burst at f/5.6–8 and 1/250 s or faster, and rock gently in and out. Keep your shadow off it. For whole flowers from further back, the 75mm blurs the background nicely, but it only focuses to about 84 cm.</p></details>
+<h3 style="margin-top:22px">Merging the frames on the Mac</h3>
+<div class="card">
+<ul style="margin:0 0 0 18px;padding:0;font-size:14px">
+<li style="margin:4px 0"><b>Photoshop:</b> File › Scripts › Load Files into Stack (tick Attempt to Automatically Align), select all layers, Edit › Auto-Blend Layers › Stack Images.</li>
+<li style="margin:4px 0"><b>Affinity Photo:</b> File › New Focus Merge, add the frames, OK.</li>
+<li style="margin:4px 0"><b>Helicon Focus:</b> the dedicated stacking app, best for many frames and fine detail.</li>
+<li style="margin:4px 0">OM Workspace can't merge them, and it's easier from RAW or full-quality JPEGs.</li>
+</ul>
+<p class="muted" style="font-size:13px;margin:8px 0 0">Tip: shoot a frame of your hand before and after each burst so you can find where it starts and ends in the folder.</p>
+</div>
+</section><section id="guide">
+<h2>Settings guide</h2>
+<p class="muted" style="font-size:13.5px">The settings that matter most, for each of your C slots, in plain language with the manual page. Set the "Every slot" ones first, then each slot's own, then save the slot (MENU › camera tab › 1. Basic Settings/Image Quality › Custom Mode › C# › Assign › Set). These are starting points; change what doesn't suit you.</p>
+<div id="guideList"></div>
+</section><section id="thanks">
+<h2>Thank you</h2>
+<p style="font-size:14.5px">This app stands on other people's generosity. Their looks, guides and ideas are credited here with links to their own sites. Please visit them.</p>
+<div id="thanksList"></div>
+<p class="muted" style="font-size:12.5px;margin-top:14px">If you are one of these people and want anything changed or removed, the app's GitHub page is the place to ask.</p>
+</section><section id="settings">
+<h2>McAughtry settings sheet</h2>
+<div class="card teal" id="sheetCard">
+<p style="font-size:14.5px;margin-top:0"><b>This explorer uses David McAughtry's OM-3 settings spreadsheet.</b> It's his work and isn't included in this app. Get it from <a href="https://mcaughtry.photo/giant-om-3-settings-spreadsheet/" target="_blank" rel="noopener">mcaughtry.photo</a>, then import your personal copy. It stays on this device only.</p>
+<p class="muted" id="sheetState" style="font-size:13px"></p>
+<label class="btn small" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">Import settings file<input type="file" id="sheetFile" accept=".json,application/json" style="display:none"></label>
+<button class="btn small" id="sheetClear" style="margin-left:6px">Remove from this device</button>
+</div>
+<div class="toolbar">
+<input type="search" id="q" placeholder="Search a setting, e.g. peaking, histogram, AF limiter" autocomplete="off">
+<div class="chips" id="tabchips"></div>
+<label class="toggle"><input type="checkbox" id="onlyDiff" checked> Only show where <span id="dGenre"></span> differs from factory default</label>
+</div>
+<div class="count" id="count"></div>
+<div id="rows"></div>
+</section><section id="nd">
+<h2>ND: Live ND, Live GND and glass</h2>
+<div class="card">
+<h3 style="margin-top:0">Which one?</h3>
+<p style="font-size:14.5px"><b>Live ND</b> (CP button) is built in: the camera merges many short frames into one, like an ND2 to ND64 filter (1 to 6 stops). You see the result live. It only works in <b>S or M</b>, at <b>ISO 800 or lower</b>, and can't be combined with the other CP modes.</p>
+<p style="font-size:14.5px"><b>Live GND</b> (CP button) darkens the sky like a graduated filter, 1 to 3 stops, with a soft, medium or hard edge you can move and tilt. It works in P, A, S and M, at ISO 3200 or lower.</p>
+<p style="font-size:14.5px"><b>Glass ND</b> on the lens is for more than 6 stops: daytime exposures of 30 seconds to minutes. That's what the calculator below is for.</p>
+<p class="muted" style="font-size:13px;margin-bottom:0">To set Live ND: dial to S (or C3), hold CP and choose Live ND, then pick the ND number. The shutter speed you set is the "long exposure" you get.</p>
+</div>
+<h3>Set-ups to try</h3>
+<details class="lmore ndset"><summary><span><b>Light trails at dusk</b> · Tokyo traffic, Yasukuni-dori<br><span class="camwbline">C3 · S 4–8 s · ISO 200 · Live ND 4–16 · tripod</span></span></summary>
+<p>Blue hour is still too bright for a 4–8 s exposure, so Live ND fills the gap. Set S to 4 s, ISO 200, then raise the Live ND number until the exposure looks right; go to 8 s for longer trails. Once it's fully dark you don't need Live ND at all: just a longer shutter, or C5 and Live Composite.</p>
+<p class="muted">Tripod, or the camera on a wall or railing with the 2-second timer. Turn IS off on a tripod.</p></details>
+<details class="lmore ndset"><summary><span><b>Crowd blur</b> · Shibuya Crossing by day<br><span class="camwbline">C3 · S 1/2–1 s · ISO 200 · Live ND 64 · tripod or railing</span></span></summary>
+<p>People turn into streaks while the buildings stay sharp. In bright sun 6 stops gets you to about 1/2 s; under cloud or late afternoon, 1 s or more. Shoot from a raised walkway or station window, brace the camera and take several frames per light change.</p>
+<p class="muted">If 1/2 s isn't enough blur, wait for cloud or later light rather than raising ISO (Live ND stops above ISO 800).</p></details>
+<details class="lmore ndset"><summary><span><b>Silky water</b> · rivers, fountains, ponds<br><span class="camwbline">S 1–2 s · ISO 200 · Live ND 32–64 · tripod</span></span></summary>
+<p>1 s smooths moving water; 2 s turns it to mist. In full sun you may only reach 1/2 s even at ND64, so this works best in shade, overcast or late light. Use C1 with the dial switched to S, or the S position.</p></details>
+<details class="lmore ndset"><summary><span><b>Handheld motion blur</b> · trains, people passing a shrine<br><span class="camwbline">S 1/4–1/2 s · ISO 200 · Live ND 8–16 · handheld</span></span></summary>
+<p>The OM-3's stabiliser holds the still parts sharp at 1/4–1/2 s if you brace and breathe out. Shoot a short burst and keep the sharpest. Good for a train pulling out of a platform while the station stays crisp.</p></details>
+<details class="lmore ndset"><summary><span><b>Sunset over a skyline</b> · bright sky, dark city<br><span class="camwbline">C1 · A · Live GND 2 stops, medium edge · line on the horizon</span></span></summary>
+<p>Hold CP, choose Live GND, set 2 stops and a medium edge, then move the line to the skyline. Use a soft edge where buildings poke up into the sky, and 3 stops when the sun is in the frame.</p></details>
+<details class="lmore ndset"><summary><span><b>Streaking clouds, glassy sea</b> · 30 s to minutes in daylight<br><span class="camwbline">M or B · ISO 200 · glass ND 10 or more · tripod</span></span></summary>
+<p>This needs more than 6 stops, so Live ND can't do it. Meter without the filter, use the calculator below for the stops, fit the glass ND and use Live Time to watch it build.</p></details>
+<h3 style="margin-top:22px">ND filter calculator</h3>
+<p>Meter the scene with no filters on (ISO 200, aperture set), read the shutter speed, pick the exposure you want. The calculator gives the ND stops to add.</p>
+<div class="card">
+<div class="calc">
+<div><label>Metered shutter (no filter)</label><select id="base"></select></div>
+<div><label>Target exposure</label><select id="target"></select></div>
+</div>
+<div class="result" id="ndres"></div>
+</div>
+<div class="card">
+<h3 style="margin-top:0">Quick table</h3>
+<p class="muted">Find your filter on the left and the long exposure you want along the top. The box is the shutter speed the camera should show <b>without</b> the filter.</p>
+<div class="scroll"><table><thead><tr><th>Filter stops</th><th>1 s</th><th>4 s</th><th>15 s</th><th>30 s</th><th>2 min</th><th>4 min</th></tr></thead><tbody>
+<tr><td>3 (ND8)</td><td>1/8</td><td>0.5 s</td><td>2 s</td><td>4 s</td><td>15 s</td><td>30 s</td></tr>
+<tr><td>6 (ND64)</td><td>1/60</td><td>1/15</td><td>1/4</td><td>0.5 s</td><td>2 s</td><td>4 s</td></tr>
+<tr><td>10 (ND1000)</td><td>1/1000</td><td>1/250</td><td>1/60</td><td>1/30</td><td>1/8</td><td>1/4</td></tr>
+<tr><td>13 (ND8 + ND1000)</td><td>1/8000</td><td>1/2000</td><td>1/500</td><td>1/250</td><td>1/60</td><td>1/30</td></tr>
+</tbody></table></div>
+<p style="margin-top:10px">Every stop halves the light, so every stop doubles the time.</p>
+</div>
+</section><section id="course">
+<h2>Setup course</h2>
+<p class="muted">Six modules, in order, for the first week with the camera. Tick each step as you do it; every module ends with a check that unlocks the next. Progress stays on this device.</p>
+<div id="course"></div>
+<button class="btn small" id="courseReset" style="margin-top:14px">Reset course</button>
+</section>
+<section id="sim">
+<h2>Exposure simulator</h2>
+<p class="muted">A practice live view. Choose A, S or M and the dials change job, the same way they do on the camera. Red areas have lost their detail.</p>
+<div class="simlv"><canvas id="simLV"></canvas><div class="simhist"><canvas id="simHist"></canvas></div><div class="ovl" id="simRead"></div></div>
+<div class="meter" id="simMeter"><i></i><span></span></div>
+<div class="muted" style="font-size:12px" id="simBlur"></div>
+<div class="seg" id="simModeBtns" style="margin-top:10px"><button data-sm="A">A</button><button data-sm="S">S</button><button data-sm="M">M</button></div>
+<div class="simctl" id="simCtl">
+<div class="w"><h4>Front dial · <span id="simFront">Exp. comp</span></h4><div class="pair"><button data-d="front:-1">−</button><button data-d="front:1">+</button></div></div>
+<div class="w"><h4>Rear dial · <span id="simRear">Aperture</span></h4><div class="pair"><button data-d="rear:-1">−</button><button data-d="rear:1">+</button></div></div>
+<div class="w"><h4>ISO</h4><div class="pair"><button data-d="iso:-1">−</button><button data-d="iso:1">+</button><button id="simAuto" style="font-size:11px">Auto</button></div></div>
+<div class="w"><h4>Fn · Exp. comp</h4><div class="pair"><button data-d="ec:-1">−</button><button data-d="ec:1">+</button></div></div>
+<div class="w"><h4>CP · Live ND</h4><select id="simND" style="margin:0;padding:8px 28px 8px 8px;font-size:13px"></select></div>
+<div class="w"><h4>CP · Live GND</h4><select id="simGND" style="margin:0;padding:8px 28px 8px 8px;font-size:13px"></select></div>
+</div>
+<div class="simrow"><div><label class="muted" style="font-size:12px" for="simScene">Scene</label><select id="simScene"></select></div><div><label class="muted" style="font-size:12px" for="simLook">Look (Creative Dial)</label><select id="simLook"></select></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn primary" id="simTokyo">Try the Tokyo night setup</button><label class="btn" style="cursor:pointer">Use my photo<input type="file" accept="image/*" id="simFile" style="display:none"></label><button class="btn" id="simMist" style="display:none">Black Mist filter</button><button class="btn" id="simBlink">Blinkies on/off</button></div>
+<div class="simverdict" id="simVerdict"></div>
+<h3>What to try</h3>
+<ol class="steps">
+<li><b>A, sunny beach, Auto ISO.</b> Turn the rear dial through the apertures. The shutter speed follows and the brightness stays the same.</li>
+<li>Turn the front dial up to +1. Watch the picture brighten and the red patches appear in the sky. Turn it back down until they go.</li>
+<li><b>Switch to Dusk.</b> Watch ISO climb. The camera is holding the shutter near 1/125 so your hands do not blur the picture.</li>
+<li><b>S, sunny beach.</b> Slow the rear dial to 1/8 for smooth water. The aperture closes as far as it can and the sky still goes white. Add Live ND 64 and it comes back.</li>
+<li><b>M, ISO 200.</b> Now nothing follows. Change one thing, then fix it with another.</li>
+<li>Tap <b>Try the Tokyo night setup</b>: S, 1/125, Auto ISO, −1, Tokyo Cyberpunk. Turn exposure compensation up to 0 and watch the signs blow out; back to −1 and they keep their colour. Slow the shutter to 1/30 and the taxis streak. Toggle the Black Mist filter for the glow.</li>
+<li>Change the Look menu to compare Tokyo Cyberpunk, Neon Noir and Tokyo Noir on the same street at the same exposure.</li>
+</ol>
+<p class="muted" style="font-size:12.5px">Modelled, not measured: the scenes are synthetic, the numbers are textbook exposure maths, and the looks are an approximation of the camera's colour engine. Your own photo is treated as already correctly exposed, and the look is applied on top of its existing colour — so it is a guide to how looks differ, not a promise of the camera's output. The photo stays on this device.</p>
+</section>
+<section id="menu">
+<h2>Menu simulator</h2>
+<p class="muted">The OM-3's menu, as it is laid out on the camera, showing the value for <b id="mGenre"></b>. Tap, or use the pad below like the real one. Changed-from-default values are in red.</p>
+<div class="msim">
+<div class="mtabs" id="mtabs"></div>
+<div class="mbody"><div class="mpages" id="mpages"></div><div class="mitems" id="mitems"></div></div>
+<div class="mfoot" id="mfoot"></div>
+</div>
+<div class="dpad"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><button class="ok" data-k="ok">OK</button><button data-k="right">▶</button><span></span><button data-k="down">▼</button><button data-k="menu" style="font-size:11px">MENU</button></div>
+<p class="muted" style="font-size:12.5px;margin-top:12px">On the camera: MENU opens it, ◀ ▶ move between tabs when the cursor is on the tab row, ▲ ▼ move through pages and items, OK enters. The simulator follows the same rules.</p>
+</section>
+<section id="drills">
+<h2>Drills</h2>
+<p class="muted">Short questions about your slots, the buttons and dials, real scenes, and the words photographers use. Miss one and it comes back sooner; get it right three times and it rests. Progress stays on this device.</p>
+<div class="seg" id="dmode"><button data-m="mixed" class="on">Mixed</button><button data-m="buttons">Buttons</button><button data-m="settings">Settings</button><button data-m="scenario">Scenarios</button><button data-m="terms">Terms</button></div>
+<div class="dstats" id="dstats"></div>
+<div id="dcard"></div>
+<div style="display:flex;gap:8px;margin-top:10px"><button class="btn primary" id="dnext">Next</button><button class="btn" id="dreset">Reset progress</button></div>
+</section>
+<section id="learn">
+<h2>Learn</h2>
+<h3>Lessons</h3>
+<p class="muted" style="font-size:13.5px">Thirteen short lessons in plain language, each pointing at the manual pages that cover the controls. Page numbers are the printed ones, so they match Books on the iPad.</p>
+<div id="lessons"></div>
+<h3>Find it in the manual</h3>
+<input type="search" id="tq" placeholder="Search the manual's contents, e.g. Live ND, AF limiter, Bulb" style="margin-bottom:8px">
+<div class="count" id="tcount"></div>
+<div class="gl" id="tocl"></div>
+<h3>Updates</h3>
+<div class="card teal"><p style="font-size:14px">The app checks for a new version each time you open it and updates itself. If it ever looks out of date, tap the button. It is also in the menu at the top of every page.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn primary small" id="updBtn">Check for updates</button><span class="muted" id="updMsg" style="font-size:13px"></span></div></div>
+<h3 id="bkH">Backup your progress</h3>
+<div class="card teal">
+<p style="font-size:14px">Course, drills, slot plan and simulator state live only on this device, and iOS can clear them after a week of not opening the app. Copy the backup text somewhere safe (Notes is fine); paste it back here to restore.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary small" id="bkExport">Show backup text</button><button class="btn small" id="bkDownload">Download file</button><button class="btn small" id="bkImport">Restore from text</button></div>
+<textarea id="bkText" style="width:100%;margin-top:10px;font:12px ui-monospace,monospace;min-height:90px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--ink);padding:8px" placeholder="Backup text appears here, or paste a backup to restore"></textarea>
+<div class="muted" id="bkMsg" style="font-size:12.5px;margin-top:4px"></div>
+</div>
+<h3 id="pcH">Pocket cards</h3>
+<p class="muted" style="font-size:13.5px">One per slot, for the bag. Print from Safari (Share → Print) — the page strips everything else.</p>
+<div class="pcards" id="pcards"></div>
+<button class="btn small" style="margin-top:8px" onclick="window.print()">Print cards</button>
+<h3 style="margin-top:22px">Glossary</h3>
+<input type="search" id="gq" placeholder="Search a term" style="margin-bottom:8px">
+<div class="gl" id="gl"></div>
+</section><p class="foot">The McAughtry tab and the menu simulator use David McAughtry's OM-3 settings spreadsheet (mcaughtry.photo) when you import your own copy; it is not included here. Looks by the people on the Thank you page, with links to their sites. Everything shown as the author published it; where a value is missing it is marked, never guessed. <span id="ver"></span></p>
+</main></div></div><script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>
