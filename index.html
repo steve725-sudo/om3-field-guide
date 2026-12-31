@@ -177,21 +177,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.calc label{font-size:12px;color:var(--ink2);display:block;letter-spacing:.04em;text-transform:uppercase}select{margin-top:4px}
 .result{margin-top:14px;font-size:15px}.result .big{font-size:44px;font-weight:600;line-height:1;color:var(--ink);letter-spacing:-.03em}.result .big small{font-size:14px;font-weight:500;color:var(--ink2);margin-left:8px;letter-spacing:0}
 /* recipes */
-.rgrid{display:grid;grid-template-columns:1fr;gap:0}
-@media (min-width:860px){.rgrid{grid-template-columns:1fr 1fr;column-gap:32px}.recipe.open{grid-column:1/-1}}
-.recipe{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:14px 0;cursor:pointer}
-.recipe .top{display:grid;grid-template-columns:84px 1fr;gap:14px}
-.recipe .wheel{width:84px;height:84px}.recipe h3{margin:0;font-size:16px;text-transform:none;letter-spacing:-.01em;color:var(--ink)}.recipe .by{font-size:12.5px;color:var(--ink2)}.recipe .mood{font-size:13.5px;margin-top:4px}.recipe .tags{margin-top:6px}
-.rdetail{display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}.recipe.open .rdetail{display:block}
 .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;font-size:13px;margin:6px 0}
 @media (min-width:500px){.cgrid{grid-template-columns:repeat(4,1fr)}}
 .cgrid div{display:flex;align-items:center;gap:6px}.cgrid i{width:10px;height:10px;border-radius:2px;display:inline-block}.cgrid b{margin-left:auto;font-weight:600}
-.curve{height:60px;width:100%;max-width:220px;display:block}
-.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.cmp img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r);display:block;background:var(--panel2)}
-.cmp .lab{font-size:12.5px;color:var(--ink2);margin-top:6px;padding:9px 0}
-.cmp select{margin-top:6px;font-size:13px;padding:7px 32px 7px 10px}
-.recipe .thumb{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r);display:block;margin-top:8px;background:var(--panel2)}
 .steps{counter-reset:s;padding-left:0;list-style:none;font-size:14px}.steps li{counter-increment:s;padding:5px 0 5px 30px;position:relative}
 .steps li::before{content:counter(s);position:absolute;left:0;top:5px;width:20px;height:20px;border-radius:50%;border:1px solid var(--ink);color:var(--ink);font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center}
 .partial{font-size:12.5px;color:var(--dial)}
@@ -268,23 +256,9 @@ pre.plan{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,mono
 .mpg{display:inline-block;font-size:11.5px;color:var(--ink2);border:1px solid var(--line);border-radius:var(--r);padding:1px 7px;margin:6px 8px 0 0;letter-spacing:.03em;font-weight:500}
 .gl b .mpg{margin:0 0 0 8px;vertical-align:1px}
 /* menu sim */
-.msim{border:1px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--panel)}
-.msim .mtabs{display:flex;border-bottom:1px solid var(--line)}
-.msim .mtabs button{flex:1;font:inherit;font-size:12px;font-weight:600;padding:10px 4px;border:0;background:transparent;color:var(--ink2);cursor:pointer;letter-spacing:.04em}
-.msim .mtabs button.on{background:var(--ink);color:var(--bg)}
-.msim .mbody{display:grid;grid-template-columns:120px 1fr;min-height:320px}
-.msim .mpages{border-right:1px solid var(--line)}
-.msim .mpages div{padding:9px 10px;font-size:12.5px;cursor:pointer;border-bottom:1px solid var(--line);color:var(--ink2)}
-.msim .mpages div.on{background:var(--bg);color:var(--ink);font-weight:600}
-.msim .mitems div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;font-size:13.5px;border-bottom:1px solid var(--line);cursor:pointer}
-.msim .mitems div.on{background:var(--bg)}
-.msim .mitems div span{color:var(--ink2);text-align:right;flex:0 0 42%}
-.msim .mitems div.on span{color:var(--dial);font-weight:600}
-.msim .mfoot{border-top:1px solid var(--line);padding:8px 12px;font-size:12.5px;color:var(--ink2);min-height:40px}
 .dpad{display:grid;grid-template-columns:repeat(3,48px);gap:6px;justify-content:center;margin:12px auto 0}
 .dpad button{height:44px;font:inherit;font-size:14px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:var(--r);cursor:pointer}
 .dpad .ok{background:var(--ink);color:var(--bg)}
-@media (max-width:420px){.msim .mbody{grid-template-columns:96px 1fr}}
 /* drills */
 .dcard{border-top:1px solid var(--ink);padding:16px 0}
 .dcard .dq{font-size:18px;font-weight:500;letter-spacing:-.01em;margin-bottom:12px}
@@ -352,6 +326,47 @@ select{max-width:100%}
 .foot{font-size:12.5px;color:var(--ink2);margin-top:40px;border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:420px){.btnlist li{grid-template-columns:84px 1fr}.kv{grid-template-columns:100px 1fr}}
 @media (prefers-reduced-motion:reduce){section.on{animation:none}}
+.lead2{font-size:15px;line-height:1.5}
+#compare{scroll-margin-top:150px}
+.lkhead{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center;margin:4px 0 12px}.lkhead h3{margin:0;font-size:25px;line-height:1.12;text-transform:none;letter-spacing:-.02em;color:var(--ink)}.lkhead .by{font-size:13px;color:var(--ink2);margin-top:3px}
+.lknav{font:inherit;font-size:28px;line-height:1;width:44px;height:44px;flex:0 0 44px;border:0;background:none;color:var(--ink);cursor:pointer}
+.lkstage{position:relative;border-radius:14px;overflow:hidden;background:#0c0d0f;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.lkstage canvas{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}.lkstage #lkA{position:absolute;inset:0;height:100%;clip-path:inset(0 0 0 var(--x))}
+.lkt{position:absolute;bottom:10px;font-size:12px;font-weight:600;color:#fff;background:rgba(12,13,15,.6);padding:3px 9px;border-radius:99px;pointer-events:none}.lkt.l{left:10px}.lkt.r{right:10px}
+.lkhandle{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff}.lkhandle::after{content:"‹ ›";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:17px;font-weight:700;box-shadow:0 1px 8px rgba(0,0,0,.4)}.lkhandle:focus-visible{outline:0}.lkhandle:focus-visible::after{outline:3px solid var(--dial);outline-offset:2px}
+.lkscenes{display:flex;gap:4px;overflow-x:auto;margin:10px 0 0;scrollbar-width:none}.lkscenes::-webkit-scrollbar{display:none}.lkscenes button,.lkscenes label{font:inherit;font-size:13px;flex:0 0 auto;border:0;background:none;color:var(--ink2);padding:8px 10px;border-radius:99px;cursor:pointer}.lkscenes .on{background:var(--panel2);color:var(--ink);font-weight:600}.lkscenes input{display:none}
+.lkmood{font-size:18px;line-height:1.4;letter-spacing:-.01em;margin:18px 0 26px;max-width:44ch;text-wrap:pretty}
+.lkcam{--bhot:#ff6a4d;position:relative;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:#0c0d0f;color:#fff}.lkcam>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lkleft{position:absolute;inset:0 auto 0 0;width:21%;min-width:74px;background:rgba(8,9,11,.82);display:flex;flex-direction:column}.lkname{font-size:12px;font-weight:600;text-align:center;padding:9px 0 5px}
+.lkleft button{flex:1;min-height:0;font:inherit;font-size:12px;line-height:1.1;color:#fff;background:none;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:0}.lkleft button.on{background:#7a7d83}.lkleft svg{width:22px;height:22px}.lkleft svg.curve{width:22px;height:22px;border:1px solid #fff;color:transparent}.lkleft .curve .cl{stroke:#fff}.lkleft i{font-style:normal;min-width:20px;text-align:left}.rnd{width:19px;height:19px;border-radius:50%;background:#fff;color:#111;display:inline-grid;place-items:center;font-size:12px}
+.lkmid{position:absolute;top:0;bottom:0;right:0;width:62%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-shadow:0 1px 4px #000}.lkmid .wheel{height:68%;aspect-ratio:1;width:auto}.lkmid .wheel [data-hue]{cursor:pointer}.lkmid svg.curve{height:62%;aspect-ratio:1;width:auto;background:rgba(12,13,15,.62);color:#fff}
+.lkcap{font-size:15px;font-weight:650;display:flex;gap:7px;align-items:center;min-height:22px}.lkmid>.lkcap{background:rgba(12,13,15,.6);padding:1px 10px;border-radius:5px}.lkmid.it-curve>.lkcap:last-child{background:none}.lkcap>i{width:16px;height:16px;display:inline-block}.lkcap em,.lksteps em{font-style:normal;padding:2px 9px;border-radius:4px;background:rgba(12,13,15,.55)}.lkcap em.on,.lksteps em.on{background:#a83a26}.lksteps{display:flex;gap:4px;font-size:13px}
+.lkbar{display:flex;gap:5px;align-items:flex-end;height:40px}.lkbar em{width:7px;height:20px;background:rgba(255,255,255,.65)}.lkbar em.z{height:28px}.lkbar em.on{background:var(--bhot);height:40px}
+.lkdials{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.lkdial{background:var(--panel);border-radius:10px;padding:8px 6px 6px;text-align:center}.lkdial:only-child{grid-column:1/-1}.lkdial>span{font-size:12px;color:var(--ink2)}.lkdial>div{display:flex;align-items:center;justify-content:space-between}.lkdial b{font-size:16px;font-variant-numeric:tabular-nums}.lkdial button{font:inherit;font-size:24px;line-height:1;width:46px;height:44px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer}.lkdial button:active{background:var(--panel2)}
+.lktip{font-size:14px;color:var(--ink2);margin:12px 0 8px;line-height:1.45}.lkbtns{display:flex;gap:8px;min-height:0}
+.lkfacts{margin:18px 0;display:grid;gap:12px}.lkfacts dt{font-size:12.5px;color:var(--ink2)}.lkfacts dd{margin:2px 0 0;font-size:15px;line-height:1.45}
+#compare>.dialbtn,#compare>.owsdl{display:block;width:100%;text-align:center;margin:8px 0}
+.lkfilter{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.lkfilter select{width:auto;max-width:100%;font-size:13px;padding:7px 32px 7px 10px}
+.rgrid.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin:10px 0 18px}@media (min-width:600px){.rgrid.gal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gal .recipe{position:relative;padding:0;border:0;min-width:0}.ropen{display:block;width:100%;font:inherit;text-align:left;color:inherit;background:none;border:0;padding:0;cursor:pointer}.ropen b{display:block;font-size:14.5px;line-height:1.25;margin-top:8px;padding-right:6px}.ropen .by{font-size:12.5px;color:var(--ink2)}
+.rpic{position:relative;display:block;border-radius:10px;overflow:hidden;background:var(--panel2);aspect-ratio:3/2}.rpic img{width:100%;height:100%;object-fit:cover;display:block}.rpic img:not([src]){visibility:hidden}.recipe .rpic .wheel{position:absolute;right:6px;bottom:6px;width:46px;height:46px}.gal .recipe.on .rpic{outline:3px solid var(--dial);outline-offset:2px}
+.gal .fav{position:absolute;top:0;left:0;width:44px;height:44px;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000;font-size:20px;padding:0}
+svg.curve{width:84px;height:84px}
+.mres{display:grid;gap:2px;margin:4px 0}.mres button{font:inherit;display:flex;justify-content:space-between;gap:10px;text-align:left;background:var(--panel);border:0;color:var(--ink);padding:11px 12px;font-size:14px;cursor:pointer}.mres span{color:var(--ink2);font-size:12.5px;flex:0 0 auto}
+.mask{display:grid;gap:2px;margin:12px 0 0;font-size:14px}.mask[hidden]{display:none}.mask b{font-size:19px;letter-spacing:-.01em}.mask span{color:var(--ink2)}
+.msim2{max-width:560px;margin:12px auto 0}.mtop{display:flex;gap:2px}.mtop button{flex:1 1 0;min-width:0;height:44px;font-size:14px;font-weight:650;color:#8d9097;padding:0;display:grid;place-items:center;border-bottom:2px solid #33363b}.mtop svg{width:19px;height:19px}.mtop button.on{color:#fff;background:#2a2c30;border-color:var(--bhot)}
+.mttl{display:flex;align-items:center;justify-content:space-between;min-height:44px}.mttl b{flex:1;text-align:center;font-size:15px;font-weight:600}.mttl button{width:44px;height:44px;font-size:22px}.mpips{display:flex;gap:5px;justify-content:center;height:12px}.mpips i{width:5px;height:5px;border-radius:50%;background:#55585f}.mpips i.on{background:var(--bhot)}
+.mrows{position:relative;height:352px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;background:#000}.mrows button{flex:0 0 auto;min-height:42px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:7px 12px;background:#2a2c30;font-size:14.5px;line-height:1.2}.mrows button span:last-child{color:#a7aab1;text-align:right;flex:0 1 auto;max-width:52%}.mrows button .mine{color:#ff8a70!important;font-weight:600}.mrows button.on{background:#a83a26;color:#fff}.mrows button.on span:last-child{color:#fff!important}.mrows p{padding:24px;color:#a7aab1;font-size:14px;line-height:1.5}.mdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff8a70;margin-right:8px;vertical-align:2px}
+.mfoot2{display:flex;justify-content:space-between;background:#1a1b1e;border-radius:0 0 8px 8px;margin-top:8px}.mfoot2 button{padding:12px 14px;font-size:14px;min-width:84px;display:flex;align-items:center;justify-content:center;gap:7px}.mfoot2 button i{width:11px;height:11px;border-radius:50%;background:#e8412b}.mfoot2 button.on{color:#ff8a70}.mfoot2 button:disabled{opacity:.35}.mfoot2 span{color:#8d9097}
+.mpad{display:flex;justify-content:center;align-items:center;gap:18px;margin:14px 0 4px}.mpad .dpad{margin:0}
+.minfo{min-height:150px;margin-top:14px}.minfo h3{margin:0 0 6px;font-size:21px;text-transform:none;letter-spacing:-.015em;color:var(--ink)}.minfo p{font-size:16px;line-height:1.5;margin:0 0 10px;max-width:52ch}.mvals{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--ink2)}.mvals b{color:var(--ink)}.mvals .mine b{color:var(--dial)}.minfo .mpath{font-size:12.5px;color:var(--ink2);margin-top:10px}
+.tour{display:grid;grid-auto-flow:column;grid-auto-columns:min(86%,420px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 8px;scroll-padding:0 20px;scrollbar-width:none}.tour::-webkit-scrollbar{display:none}
+@media (min-width:860px){.tour{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:1fr 1fr;gap:32px 20px;margin:0;padding:0;overflow:visible}.tcard:first-child{grid-column:1/-1}.tcard:first-child .tpic{aspect-ratio:2.4}}
+.tcard{scroll-snap-align:start;min-width:0}.tpic{background:#0c0d0f;border-radius:14px;overflow:hidden;aspect-ratio:3/2}.tpic svg{width:100%;height:100%;display:block}.tcard h3{margin:14px 0 4px;font-size:21px;line-height:1.2;text-transform:none;letter-spacing:-.015em;color:var(--ink)}.tcard p{margin:0 0 6px;font-size:15px;color:var(--ink2);line-height:1.45}.tcard a{font-size:14px;font-weight:600;color:var(--ink);display:inline-block;padding:8px 0}
+.tsplit{position:relative;height:100%}.tsplit canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tsplit .half{clip-path:inset(0 0 0 50%)}.tsplit .wheel{position:absolute;right:5%;bottom:8%;width:34%!important;height:auto!important;aspect-ratio:1}.tsplit .tover{position:absolute;inset:0}
+.tdial{transform-origin:150px 118px;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+@media (prefers-reduced-motion:reduce){.tdial{transition:none}}
+.diwheel2{display:block;width:min(260px,76vw);margin:0 auto}.diwheel2 .wheel{width:100%;height:auto;aspect-ratio:1}.diwheel2 .lkcap{justify-content:center}
 </style>
 </head>
 <body>
@@ -392,88 +407,13 @@ select{max-width:100%}
 <section id="overview" class="on">
 <div id="progress"></div>
 <div class="hero">
-<h2>One camera, five personalities,<br>twenty-four looks.</h2>
-<p class="lead">The OM-3 stores a complete camera inside each custom slot — exposure, focus, buttons, display, and its own set of colour and mono recipes. Learn the structure once and the 400 menu items stop mattering.</p>
+<h2>One camera.<br>Five setups.</h2>
+<p class="lead">You only need five ideas to use it well. Here they are.</p>
 </div>
-<div class="card" style="padding:10px">
-<svg class="sysmap" viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="System map: mode dial selects a slot; each slot holds settings plus colour and mono recipes; creative dial picks the look">
-<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--ink2)"/></marker></defs>
-<!-- mode dial -->
-<circle cx="52" cy="60" r="38" fill="var(--panel2)"/><circle cx="52" cy="60" r="26" fill="var(--panel)" stroke="var(--line)"/>
-<text x="52" y="57" text-anchor="middle" font-size="9" fill="var(--ink2)">mode</text><text x="52" y="68" text-anchor="middle" font-size="9" fill="var(--ink2)">dial</text>
-<g id="mapSlots" font-size="8.5" font-weight="600" fill="var(--ink)" text-anchor="middle">
-<text x="52" y="30">C1</text><text x="77" y="42">C2</text><text x="84" y="64">C3</text><text x="74" y="86">C4</text><text x="52" y="94">C5</text></g>
-<text x="20" y="42" font-size="8" fill="var(--ink2)">M</text><text x="16" y="66" font-size="8" fill="var(--ink2)">B</text>
-<!-- arrow -->
-<path d="M95 60 H128" stroke="var(--ink2)" stroke-width="1.2" marker-end="url(#ar)"/>
-<!-- slot box -->
-<rect x="132" y="12" width="150" height="130" rx="12" fill="var(--panel)" stroke="var(--line)"/>
-<text id="mapSlotName" x="207" y="30" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">C1 · Landscape</text>
-<g font-size="8.5" fill="var(--ink2)">
-<text x="144" y="50">exposure · mode, ISO</text>
-<text x="144" y="63">autofocus · mode, target</text>
-<text x="144" y="76">buttons · what each one does</text>
-<text x="144" y="89">drive · display</text></g>
-<rect x="142" y="98" width="62" height="34" rx="7" fill="var(--teal-bg)"/><text x="173" y="112" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--ink)">4 colour</text><text x="173" y="124" text-anchor="middle" font-size="8" fill="var(--ink2)">recipes</text>
-<rect x="210" y="98" width="62" height="34" rx="7" fill="var(--panel2)"/><text x="241" y="112" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--ink)">4 mono</text><text x="241" y="124" text-anchor="middle" font-size="8" fill="var(--ink2)">recipes</text>
-<!-- creative dial -->
-<path d="M286 115 H318" stroke="var(--ink2)" stroke-width="1.2" marker-end="url(#ar)"/>
-<circle cx="330" cy="115" r="22" fill="var(--panel2)"/><circle cx="330" cy="115" r="14" fill="var(--panel)" stroke="var(--line)"/>
-<text x="330" y="118" text-anchor="middle" font-size="7" fill="var(--ink2)">creative</text>
-<text x="330" y="150" text-anchor="middle" font-size="8" fill="var(--ink2)">COLOR / MONO</text>
-<!-- bottom row: outputs -->
-<path d="M207 142 V165" stroke="var(--ink2)" stroke-width="1.2" marker-end="url(#ar)"/>
-<rect x="60" y="170" width="294" height="48" rx="12" fill="var(--amber-bg)"/>
-<text x="207" y="190" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">RAW always · JPEG carries the look</text>
-<text x="207" y="206" text-anchor="middle" font-size="8.5" fill="var(--ink2)">5 slots × (4 colour + 4 mono) + 4 + 4 on the dial = 24 of each</text>
-</svg>
-</div>
-<h3>How this guide works</h3>
-<div class="card" style="padding:10px 0 4px">
-<svg class="sysmap" viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flow: configure a slot, load looks, shoot, learn">
-<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5 0 10z" fill="var(--ink2)"/></marker></defs>
-<g font-size="9" text-anchor="middle">
-<rect x="4" y="20" width="76" height="52" rx="4" fill="var(--panel)"/><text x="42" y="40" font-weight="600" fill="var(--ink)">1 · Settings</text><text x="42" y="54" fill="var(--ink2)">the slot's rules</text><text x="42" y="65" fill="var(--ink2)">(Settings guide)</text>
-<path d="M82 46H94" stroke="var(--ink2)" marker-end="url(#ar2)"/>
-<rect x="96" y="20" width="76" height="52" rx="4" fill="var(--panel)"/><text x="134" y="40" font-weight="600" fill="var(--ink)">2 · Looks</text><text x="134" y="54" fill="var(--ink2)">recipes loaded</text><text x="134" y="65" fill="var(--ink2)">into the slot</text>
-<path d="M174 46H186" stroke="var(--ink2)" marker-end="url(#ar2)"/>
-<rect x="188" y="20" width="76" height="52" rx="4" fill="var(--ink)"/><text x="226" y="40" font-weight="600" fill="var(--bg)">3 · Shoot</text><text x="226" y="54" fill="var(--bg)" opacity=".8">buttons · tree</text><text x="226" y="65" fill="var(--bg)" opacity=".8">procedures · ND</text>
-<path d="M266 46H278" stroke="var(--ink2)" marker-end="url(#ar2)"/>
-<rect x="280" y="20" width="76" height="52" rx="4" fill="var(--panel)"/><text x="318" y="40" font-weight="600" fill="var(--ink)">4 · Learn</text><text x="318" y="54" fill="var(--ink2)">lessons · glossary</text><text x="318" y="65" fill="var(--ink2)">manual pages</text>
-<text x="180" y="100" fill="var(--ink2)">C1–C5 at the top switch the page to one slot</text>
-</g></svg>
-</div>
-<h3>Which slot, when?</h3>
-<div class="card teal">
-<p><b>Everyday walking around:</b> plain A with Auto ISO. You choose the aperture, the camera does the rest.</p>
-<p><b>C1 · A</b> for views. <b>C4 · A</b> for close-ups. In both, how much is sharp matters most.</p>
-<p><b>C2 · S</b> for birds. <b>C3 · S</b> for street when movement matters: frozen or blurred on purpose.</p>
-<p style="margin:0"><b>C5 · M</b> for night with the camera on something solid.</p>
-</div>
+<div class="tour" id="tour"></div>
 <h3>This slot</h3>
 <div class="card teal" id="genreIntro"></div>
-<h3>How the camera fits together</h3>
-
-<details open><summary>1. The mode dial: plain modes and C1 to C5</summary><div class="body">
-<p>P, A, S, M and B are the plain modes. C1 to C5 are your saved setups: each one brings back its mode, focus, drive, buttons and looks in one turn of the dial.</p>
-<p>What you change while shooting in a slot is forgotten when you turn away, unless you save it (Custom Mode › C# › Assign › Set). That is good: a slot always starts the same.</p>
-</div></details>
-<details><summary>2. The two dials</summary><div class="body">
-<p><b>Rear dial</b>, under your thumb: the thing the mode is named for. Aperture in A, shutter speed in S. In M it is shutter speed.</p>
-<p><b>Front dial</b>, around the shutter button: brighter or darker in A and S. In M it is the aperture.</p>
-<p>This is how the camera comes from the factory. If yours does something else, a dial was given another job in MENU › Gear › Dial Settings.</p>
-</div></details>
-<details><summary>3. The CP button</summary><div class="body">
-<p>Press it to bring back the last computational mode you used. Hold it and turn a dial to choose: High Res, Live ND, Live GND, Focus Stacking, HDR or Multiple Exposure. Check it is off again when you finish.</p>
-<p>Focus bracketing is not on this button. It is in MENU › Camera 2 › Bracketing.</p>
-</div></details>
-<details><summary>4. Focusing: half-press or thumb</summary><div class="body">
-<p>Both the shutter half-press and the AF-ON button focus. Start with the half-press. If you want to focus once and then recompose, lesson 3 shows how to move focusing to your thumb only.</p>
-</div></details>
-<details><summary>5. The Creative Dial and your looks</summary><div class="body">
-<p>On the front of the camera. COLOR and MONO hold four looks each, and every C slot has its own set. Shoot RAW + JPEG: the JPEG carries the look, the RAW is a safety net.</p>
-<p>White balance is not part of a look, so check it when you switch looks. Slots › In my camera shows which one to use.</p>
-</div></details>
+<p class="muted" style="font-size:13.5px">Changes you make in a C slot are forgotten when you turn away, so a slot always starts the same. For everyday walking around, plain <b>A</b> with Auto ISO is a good habit.</p>
 
 </section><section id="buttons">
 <h2>Buttons · <span id="bGenre"></span></h2>
@@ -552,42 +492,38 @@ select{max-width:100%}
 <div id="wf"></div>
 </section><section id="sims">
 <h2>Looks</h2>
-<p>A look is one recipe for the Creative Dial. The OM-3 exposes the Pen-F colour engine: twelve hue saturations numbered 0–11 clockwise from Yellow (0 Yellow, 1 Yellow-Red, 2 Red, 3 Red-Magenta, 4 Magenta, 5 Magenta-Blue, 6 Blue, 7 Blue-Cyan, 8 Cyan, 9 Green-Cyan, 10 Green, 11 Green-Yellow), a three-point curve, sharpness, contrast, and — in COLOR mode — four slots that save to a custom mode. These are the community's best recipes, drawn as colour wheels so you can read a look before you dial it in.</p>
-<div class="card teal">
-<h3 style="margin-top:0">Loading a recipe</h3>
-<ol class="steps">
-<li>Creative Dial to <b>COLOR</b> (or <b>MONO</b>), press OK, pick the base profile the recipe names.</li>
-<li>Press INFO to reach the colour wheel; set the 12 values clockwise from Yellow (position 0).</li>
-<li>Next screen: Shadow / Midtone (INFO) / Highlight, then Shading, Sharpness, Contrast.</li>
-<li>White balance and the A/G or A/M shift live outside the profile — set them on the SCP.</li>
-<li>Save the whole state to a spare C-slot. The WB shift only survives that way.</li>
-</ol>
-<p class="muted" style="font-size:13px;margin:4px 0 0">Shift axes: amber–blue (front dial) and green–magenta (rear dial). A3 G1 = 3 toward amber, 1 toward green; A−2 = B2. The shift is stored per WB mode, so two looks in one slot need different WB modes (manual p.234).</p>
-</div>
-<div class="card" style="padding:10px 12px">
-<h3 style="margin:4px 0 8px">Preview a look</h3>
 <div id="compare"></div>
-<p class="muted" style="font-size:12.5px;margin:8px 0 0">An approximation of the engine — hue saturation, curve, contrast, WB shift, mono filter and grain — rendered in the browser. Use it to compare looks against each other, not as a promise of the camera's exact output. Pick the Tokyo scene for the night looks, or load one of your own photos — every card's preview below follows the scene you choose.</p>
-</div>
-<div class="toolbar" style="position:static">
-<div class="chips" id="rchips"></div>
-<div class="chips" id="achips"></div>
-</div>
+<h3>Choose a look</h3>
+<div class="lkfilter"><div class="chips" id="rchips"></div><select id="rauth" aria-label="Maker"></select></div>
 <div class="count" id="rcount"></div>
-<div class="rgrid" id="rgrid"></div>
-<h3>Base profiles</h3>
-<div class="card" id="bases"></div>
-<h3>Further reading</h3>
+<div class="rgrid gal" id="rgrid"></div>
+<p class="muted" style="font-size:12.5px">The pictures are a close guess made in the browser, good for comparing looks. The camera's own result will differ a little.</p>
+<h3>Good to know</h3>
+<details><summary>Put a look on the camera</summary><div class="body">
+<ol class="steps">
+<li>Creative Dial to <b>COLOR</b> or <b>MONO</b>, and pick the number the look starts from.</li>
+<li>Set the twelve colours, clockwise from yellow.</li>
+<li>Set shadow, midtone and highlight, then shading, sharpness and contrast.</li>
+<li>Set white balance by hand. It is not part of the look.</li>
+<li>Save it all to a C slot.</li>
+</ol>
+<p>Or skip the dialling: <b>Download for OM Workspace</b> under each look loads it over USB. White balance still needs setting by hand.</p>
+<p class="muted" style="font-size:13px">White balance shift: A is amber, B blue, G green, M magenta. The shift is kept for each WB mode, so two looks in one slot need different WB modes (manual p.234).</p>
+</div></details>
+<details><summary>The eight starting profiles</summary><div class="body" id="bases"></div></details>
+<details><summary>Further reading</summary><div class="body">
 <ul style="font-size:14px;padding-left:18px">
-<li><a href="https://om-recipes.com">om-recipes.com</a> — Ian Will's searchable library with downloadable recipe files.</li>
+<li><a href="https://om-recipes.com">om-recipes.com</a>: Ian Will's searchable library with downloadable recipe files.</li>
 <li><b>Every look here has its own file</b>: open a look and tap <b>Download for OM Workspace</b>. It loads the same way as an om-recipes Recipe image.</li>
-<li><a href="https://om-recipes.com/how-to/camera-from-jpg">Load a recipe without dialling it in</a> — om-recipes' guide: download a recipe's <b>Recipe image (.jpg)</b>, then OM Workspace → Camera → Load Color/Monochrome Profile over USB. It does not copy white balance, so set that by hand.</li>
-<li><a href="https://om-recipes.com/how-to/om-workspace">Apply a look to your RAW files</a> — the recipe's <b>OM Workspace file (.oes)</b> applies the same look to RAWs in OM Workspace, many at once.</li>
-<li><a href="https://androidfanman.github.io/caduceus-om3/#films">Caduceus for OM-3</a> — unofficial firmware that adds 20 film looks (CineStill 800T, Kodachrome 64 and more), per-film settings and crop modes, plus the LookLab previewer. <b>Experimental:</b> firmware 1.1 only, may affect the warranty, and can freeze the camera. For later, not before a trip. <a href="https://github.com/androidfanman/caduceus-om3">Source and photo-code kit</a>.</li>
-<li><a href="https://cameraderie.org/threads/i-made-a-software-to-find-settings-that-match-the-jpeg-output-between-cameras.56900/">ibd's calibrated Fuji matches</a> — Provia, Velvia, Astia, Classic Chrome, Pro Neg, Classic Neg, Eterna, Acros, fitted with ColorChecker optimisation (table in the thread's PDF).</li>
-<li><a href="http://myolympusomd.blogspot.com/p/olympus-pen-f-color-profiles.html">VideoPic's colour profiles</a> — the long-form explanation of "chrome" and how the colour engine works.</li>
-<li><a href="https://explore.omsystem.com/us/en/creative-recipes">OM System Creative Recipes</a> — official downloads that load from a JPEG's EXIF.</li>
+<li><a href="https://om-recipes.com/how-to/camera-from-jpg">Load a recipe without dialling it in</a>: om-recipes' guide: download a recipe's <b>Recipe image (.jpg)</b>, then OM Workspace → Camera → Load Color/Monochrome Profile over USB. It does not copy white balance, so set that by hand.</li>
+<li><a href="https://om-recipes.com/how-to/om-workspace">Apply a look to your RAW files</a>: the recipe's <b>OM Workspace file (.oes)</b> applies the same look to RAWs in OM Workspace, many at once.</li>
+<li><a href="https://androidfanman.github.io/caduceus-om3/#films">Caduceus for OM-3</a>: unofficial firmware that adds 20 film looks (CineStill 800T, Kodachrome 64 and more), per-film settings and crop modes, plus the LookLab previewer. <b>Experimental:</b> firmware 1.1 only, may affect the warranty, and can freeze the camera. For later, not before a trip. <a href="https://github.com/androidfanman/caduceus-om3">Source and photo-code kit</a>.</li>
+<li><a href="https://xulfr.github.io/om-firmware-atlas/">OM Firmware Atlas</a>: a fan-made map of what is inside OM camera firmware. Fun to read. It also covers unofficial firmware, with the same risks as above.</li>
+<li><a href="https://cameraderie.org/threads/i-made-a-software-to-find-settings-that-match-the-jpeg-output-between-cameras.56900/">ibd's calibrated Fuji matches</a>: Provia, Velvia, Astia, Classic Chrome, Pro Neg, Classic Neg, Eterna, Acros, fitted with ColorChecker optimisation (table in the thread's PDF).</li>
+<li><a href="http://myolympusomd.blogspot.com/p/olympus-pen-f-color-profiles.html">VideoPic's colour profiles</a>: the long-form explanation of "chrome" and how the colour engine works.</li>
+<li><a href="https://explore.omsystem.com/us/en/creative-recipes">OM System Creative Recipes</a>: official downloads that load from a JPEG's EXIF.</li>
 </ul>
+</div></details>
 </section><section id="planner">
 <h2>In my camera</h2>
 <p class="muted" style="font-size:13.5px">What is loaded where, and the white balance each dial position needs. Tick each WB as you set it on the camera. Open a look for its settings.</p>
@@ -760,14 +696,14 @@ select{max-width:100%}
 </section>
 <section id="menu">
 <h2>Menu simulator</h2>
-<p class="muted">The OM-3's menu, as it is laid out on the camera, showing the value for <b id="mGenre"></b>. Tap, or use the pad below like the real one. Changed-from-default values are in red.</p>
-<div class="msim">
-<div class="mtabs" id="mtabs"></div>
-<div class="mbody"><div class="mpages" id="mpages"></div><div class="mitems" id="mitems"></div></div>
-<div class="mfoot" id="mfoot"></div>
-</div>
-<div class="dpad"><span></span><button data-k="up">▲</button><span></span><button data-k="left">◀</button><button class="ok" data-k="ok">OK</button><button data-k="right">▶</button><span></span><button data-k="down">▼</button><button data-k="menu" style="font-size:11px">MENU</button></div>
-<p class="muted" style="font-size:12.5px;margin-top:12px">On the camera: MENU opens it, ◀ ▶ move between tabs when the cursor is on the tab row, ▲ ▼ move through pages and items, OK enters. The simulator follows the same rules.</p>
+<p class="lead2"><b>The whole camera menu, to wander round in safety.</b> Red values are the starting points for <b id="mGenre"></b>. Everything else is how the camera leaves the factory.</p>
+<input type="search" id="mFind" placeholder="Find a setting, e.g. peaking, ISO, silent" aria-label="Find a setting"><div class="mres" id="mRes"></div>
+<div class="mask" id="mask" role="status" hidden></div>
+<div class="bscreen msim2" id="msim"></div>
+<div class="mpad"><button data-k="tab-" class="btn small" onclick="mKey('tab-')">‹ Tab</button><div class="dpad"><span></span><button data-k="up" aria-label="Up">▲</button><span></span><button data-k="left" aria-label="Previous page">◀</button><button class="ok" data-k="ok">OK</button><button data-k="right" aria-label="Next page">▶</button><span></span><button data-k="down" aria-label="Down">▼</button><span></span></div><button data-k="tab+" class="btn small" onclick="mKey('tab+')">Tab ›</button></div>
+<div class="minfo" id="mfoot"></div>
+<button class="btn" id="mPlay" style="width:100%;margin-top:14px">Test me: find a setting</button>
+<p class="muted" style="font-size:12.5px;margin-top:12px">On the camera the front dial changes tab, ◀ ▶ or the rear dial change page, ▲ ▼ move, OK opens, MENU goes back, and the red button adds an item to My Menu (manual p.95 and p.388). Nothing here changes your camera, and the red values are starting points we have not tested on it.</p>
 </section>
 <section id="drills">
 <h2>Drills</h2>

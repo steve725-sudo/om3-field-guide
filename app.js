@@ -87,7 +87,7 @@ const LESSONS=[
      'Caduceus for OM-3 (androidfanman, open source): unofficial firmware that adds a library of film simulations to the camera, each with its own white balance mode, Kelvin and shift. That solves the shared-WB limit, and switching films is quick.',
      'The trade-off: Caduceus changes the camera\'s firmware. It is a community project, not supported by OM System, and needs care with versions and updates. Try its SD-card build only once you know the stock camera well, and freeze whatever you use a month before a big trip.',
      'They are not either/or: the looks and the slot plan in this app still help with Caduceus, and you can go back to stock looks at any time.',
-     'Looks tab › Further reading links the Caduceus films page. If you try it, keep your In my camera page as the record of the stock setup.']},
+     'Looks tab › Further reading links the Caduceus films page and the OM Firmware Atlas (xulfr.github.io/om-firmware-atlas), a fan-made map of what is inside the firmware. Read it for fun; stay on the official firmware until you are sure. If you try it, keep your In my camera page as the record of the stock setup.']},
  {t:'13 · C1–C5 and the A / S / M modes',slot:'all',p:[78,80],
   b:['Each C position saves one whole setup, and that includes one exposure mode. C1 is not separate from A or S: C1 is A (or S, or M) plus everything else saved with it. Turning to C1 switches the camera into that mode.',
      'You choose the mode when you save: turn the dial to A, set things up, then MENU › camera tab › 1. Basic Settings/Image Quality › Custom Mode › C1 › Assign › Set.',
@@ -415,7 +415,7 @@ function parseWB(wb){if(!wb)return[0,0];let A=0,M=0;
  return[A,M]}
 function prepLook(r){if(!r)return null;const P={r,lut:curveLUT(r.curve,r.con||0),wb:parseWB(r.wb),grain:r.type==='mono'?({Low:6,Medium:11,High:18}[r.grain]||0):0,fw:[0.3,0.59,0.11]};
  const fm=r.type==='mono'?/(\w+)\s*\+(\d)/.exec(r.filter||''):null;
- if(fm){const k=+fm[2]*0.12,n=fm[1].toLowerCase();let fw=P.fw;if(n==='red')fw=[0.3+k*2,0.59-k,0.11-k];else if(n==='blue')fw=[0.3-k,0.59-k,0.11+k*2];else if(n==='cyan')fw=[0.3-k*1.5,0.59+k,0.11+k];else if(n==='yellow'||n==='orange')fw=[0.3+k,0.59+k*0.5,0.11-k*1.5];else if(n==='green')fw=[0.3-k,0.59+k*2,0.11-k];const S=fw[0]+fw[1]+fw[2];P.fw=fw.map(v=>v/S);}
+ if(fm){const k=+fm[2]*0.12,n=fm[1].toLowerCase();let fw=P.fw;if(n==='red')fw=[0.3+k*2,0.59-k,0.11-k];else if(n==='blue')fw=[0.3-k,0.59-k,0.11+k*2];else if(n==='cyan')fw=[0.3-k*1.5,0.59+k,0.11+k];else if(n==='yellow'||n==='orange')fw=[0.3+k,0.59+k*0.5,0.11-k*1.5];else if(n==='magenta')fw=[0.3+k,0.59-k*1.5,0.11+k*.5];else if(n==='green')fw=[0.3-k,0.59+k*2,0.11-k];const S=fw[0]+fw[1]+fw[2];P.fw=fw.map(v=>v/S);}
  return P;}
 // apply a look to 8-bit RGBA pixels in place
 function applyLook(d,P){if(!P)return;const r=P.r,[A,M]=P.wb,lut=P.lut;
@@ -425,29 +425,27 @@ function applyLook(d,P){if(!P)return;const r=P.r,[A,M]=P.wb,lut=P.lut;
   let [h,s,l]=rgb2hsl(R,G,B);if(s>0.04){const v=r.c[SEG[Math.round(h)%360]];s=Math.min(1,Math.max(0,s*(1+v*0.14)));}
   l=lut[Math.round(l*255)];const o=hsl2rgb(h,s,l);d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];}}
 // ---- Looks tab previews
-const PSCENES=[['coast','Coast, daylight'],['neon','Tokyo neon street, rain'],['photo','Your photo']];
-let pscene='coast';try{pscene=localStorage.getItem('om3pscene')||'coast'}catch(e){}
+// ---- sample photos and the big look screen
+const PIMG={};
+function samplesReady(){Object.keys(PBASE).forEach(k=>delete PBASE[k]);Object.keys(PREV).forEach(k=>delete PREV[k]);}
+Object.entries(PHOTOS).forEach(([k,u])=>{const im=new Image();im.onload=()=>{PIMG[k]=im;if(Object.keys(PIMG).length===Object.keys(PHOTOS).length){samplesReady();if(typeof lkReady==='function')lkReady();}};im.src=u;});
+const PSCENES=[['temple','Temple'],['cup','Coffee'],['cat','Cat'],['dusk','Dusk'],['neon','Neon street'],['photo','Yours']];
+let pscene='temple';try{const s=localStorage.getItem('om3pscene');if(PSCENES.some(x=>x[0]===s))pscene=s}catch(e){}
 const PBASE={};
-function previewBase(key){if(key==='photo'&&!USERPHOTO)key='coast';if(PBASE[key])return PBASE[key];
- let L,h=PH,gain=1;if(key==='coast')L=coastLin(PW,PH);else if(key==='neon'){L=neonLin(PW,PH,false);gain=0.5;}else{const p=photoLin(PW);L=p.L;h=p.h;}
- const d=new Uint8ClampedArray(PW*h*4);for(let i=0,j=0;j<L.length;i+=4,j+=3){d[i]=enc(L[j]*gain);d[i+1]=enc(L[j+1]*gain);d[i+2]=enc(L[j+2]*gain);d[i+3]=255;}
- return PBASE[key]={d,w:PW,h};}
-function renderPreview(r,key){const B=previewBase(key||pscene);const c=mkCanvas(B.w,B.h),x=c.getContext('2d');const img=x.createImageData(B.w,B.h);img.data.set(B.d);applyLook(img.data,prepLook(r));x.putImageData(img,0,0);return c.toDataURL('image/jpeg',0.82);}
+function previewBase(key,w=320){if(key==='photo'&&!USERPHOTO)key='temple';const id=key+w;if(PBASE[id])return PBASE[id];
+ let h=Math.round(w*2/3);const im=key==='photo'?USERPHOTO:PIMG[key];
+ if(im){if(key==='photo')h=Math.round(w*im.naturalHeight/im.naturalWidth);const c=mkCanvas(w,h),x=c.getContext('2d');x.drawImage(im,0,0,w,h);return PBASE[id]={d:x.getImageData(0,0,w,h).data,w,h};}
+ const L=key==='neon'?neonLin(w,h,false):coastLin(w,h),gain=key==='neon'?0.5:1;
+ const d=new Uint8ClampedArray(w*h*4);for(let i=0,j=0;j<L.length;i+=4,j+=3){d[i]=enc(L[j]*gain);d[i+1]=enc(L[j+1]*gain);d[i+2]=enc(L[j+2]*gain);d[i+3]=255;}
+ return PBASE[id]={d,w,h};}
+function drawLook(c,r,key,w,shade){const B=previewBase(key,w);if(c.width!==B.w)c.width=B.w;if(c.height!==B.h)c.height=B.h;const x=c.getContext('2d'),img=x.createImageData(B.w,B.h),d=img.data;d.set(B.d);
+ if(r){applyLook(d,prepLook(r));if(shade&&r.shade){const cx=B.w/2,cy=B.h/2,m=cx*cx+cy*cy;for(let y=0,i=0;y<B.h;y++)for(let q=0;q<B.w;q++,i+=4){const f=1+r.shade*0.09*((q-cx)*(q-cx)+(y-cy)*(y-cy))/m;d[i]*=f;d[i+1]*=f;d[i+2]*=f;}}}
+ x.putImageData(img,0,0);return c;}
+function renderPreview(r,key){return drawLook(mkCanvas(1,1),r,key||pscene,320).toDataURL('image/jpeg',0.82);}
 const PREV={};
-function previewFor(r){const k=pscene+'|'+r.n+'|'+r.a;if(!PREV[k])PREV[k]=renderPreview(r,pscene);return PREV[k]}
-function baseURL(){const B=previewBase(pscene);const c=mkCanvas(B.w,B.h),x=c.getContext('2d');const img=x.createImageData(B.w,B.h);img.data.set(B.d);x.putImageData(img,0,0);return c.toDataURL('image/jpeg',0.82)}
-function renderCompare(){
- const el=$('#compare');if(!el)return;
- const opts=RECIPES.map((r,i)=>`<option value="${i}">${esc(r.n)} — ${esc(r.a)}</option>`).join('');
- const sc=PSCENES.map(([k,n])=>`<option value="${k}" ${k===pscene?'selected':''} ${k==='photo'&&!USERPHOTO?'disabled':''}>${n}${k==='photo'&&!USERPHOTO?' (load one first)':''}</option>`).join('');
- const prevSel=$('#cmpSel')&&$('#cmpSel').value;
- el.innerHTML=`<div class="simrow" style="margin:0 0 10px"><div><label class="muted" style="font-size:12px" for="cmpScene">Scene</label><select id="cmpScene">${sc}</select></div><div style="display:flex;align-items:flex-end"><label class="btn" style="width:100%;text-align:center;cursor:pointer">Use my photo<input type="file" accept="image/*" id="cmpFile" style="display:none"></label></div></div>
- <div class="cmp"><div><img alt="Scene with no look" src="${baseURL()}"><div class="lab">No look (camera natural)</div></div><div><img id="cmpImg" alt="Look preview"><select id="cmpSel">${opts}</select></div></div>`;
- const sel=$('#cmpSel');sel.onchange=()=>{$('#cmpImg').src=previewFor(RECIPES[+sel.value])};sel.value=prevSel||0;sel.onchange();
- $('#cmpScene').onchange=e=>{pscene=e.target.value;try{localStorage.setItem('om3pscene',pscene)}catch(er){}renderCompare();if(typeof renderRecipes==='function')renderRecipes();};
- $('#cmpFile').onchange=e=>loadUserPhoto(e.target.files[0],()=>{Object.keys(PBASE).forEach(k=>{if(k==='photo')delete PBASE[k]});Object.keys(PREV).forEach(k=>{if(k.startsWith('photo|'))delete PREV[k]});pscene='photo';try{localStorage.setItem('om3pscene',pscene)}catch(er){}onPhotoReady();if(typeof renderRecipes==='function')renderRecipes();});
-}
-function onPhotoReady(){delete PBASE.photo;Object.keys(PREV).forEach(k=>{if(k.startsWith('photo|'))delete PREV[k]});if(typeof simPhotoReady==='function')simPhotoReady();if($('#compare')&&$('#compare').innerHTML)renderCompare();}
+// previews are drawn only when they come into view
+const pvSeen=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const im=e.target;pvSeen.unobserve(im);const [k,sc]=im.dataset.pv.split('|'),id=im.dataset.pv;if(!PREV[id])PREV[id]=renderPreview(RECIPES[+k],sc);im.src=PREV[id];}),{rootMargin:'200px'});
+function lazyPv(){document.querySelectorAll('img[data-pv]:not([src])').forEach(i=>pvSeen.observe(i));}
 
 // ---- genre icons (inline SVG, 24 viewBox)
 const ICONS={
@@ -474,26 +472,31 @@ const _render=render;render=function(){dmodeSel=null;_render();renderDials();};
 
 // ---- recipes
 const SW=(h,v)=>`hsl(${h} ${v===0?10:Math.min(95,55+Math.abs(v)*8)}% ${v<0?62:50}%)`;
-function wheelSVG(r,size){
- if(r.type==='mono'){
-  return `<svg class="wheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="var(--panel2)"/><circle cx="50" cy="50" r="30" fill="url(#g${r.n.replace(/\W/g,'')})"/><defs><linearGradient id="g${r.n.replace(/\W/g,'')}" x1="0" x2="1"><stop offset="0" stop-color="#111"/><stop offset="1" stop-color="#f2f2f2"/></linearGradient></defs><text x="50" y="54" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">${esc(r.filter||'')}</text></svg>`;
- }
- let s=`<svg class="wheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="20" fill="none" stroke="var(--line)" stroke-dasharray="2 2"/>`;
- r.c.forEach((v,i)=>{
-  const a=(i*30-90)*Math.PI/180,a2=((i+1)*30-90)*Math.PI/180,mid=(i*30-75)*Math.PI/180;
-  const R=20+ (v+5)*4.4; // -5 → 20, +5 → 64 ... scale: 0 => 42
-  const x1=50+R*Math.cos(a),y1=50+R*Math.sin(a),x2=50+R*Math.cos(a2),y2=50+R*Math.sin(a2);
-  s+=`<path d="M50 50 L${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}Z" fill="${SW(HUES[i],v)}" stroke="var(--panel)" stroke-width="1.2"/>`;
- });
- s+=`<circle cx="50" cy="50" r="42" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width=".8"/><circle cx="50" cy="50" r="13" fill="var(--panel)"/></svg>`;
- return s;
-}
-function curveSVG(c){
- const [s,m,h]=c; if(s==null&&m==null) return '';
- const pts=[[0,100],[33,66-(s||0)*4],[66,33-(m||0)*4],[100,-(h||0)*4]];
- const d=pts.map((p,i)=>(i?'L':'M')+p[0]+' '+(p[1]+10)).join(' ');
- return `<svg class="curve" viewBox="-2 -12 104 124"><line x1="0" y1="110" x2="100" y2="10" stroke="var(--line)" stroke-dasharray="3 3"/><path d="${d}" fill="none" stroke="var(--dial)" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
-}
+// The camera's Color/Vivid ring (manual p.229): twelve corners, yellow at the top, one dot per colour.
+// 0 sits about half way out, +5 touches the rim, -5 is the small circle in the middle.
+const VR=v=>v>=0?24+v*4.4:24+v*2.9;
+const PT=(r,a)=>[50+r*Math.sin(a*Math.PI/180),50-r*Math.cos(a*Math.PI/180)].map(n=>n.toFixed(1)).join(' ');
+const HMIX=(i,t)=>{const a=HUES[i%12],b=HUES[(i+1)%12];return (a+(((b-a+540)%360)-180)*t+360)%360;};
+const lerpP=(r1,a1,r2,a2,t)=>{const p=PT(r1,a1).split(' ').map(Number),q=PT(r2,a2).split(' ').map(Number);return `${(p[0]+(q[0]-p[0])*t).toFixed(1)} ${(p[1]+(q[1]-p[1])*t).toFixed(1)}`;};
+document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="rgw"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".55" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="rgm" x1="0" x2="1"><stop offset="0" stop-color="#0b0b0b"/><stop offset="1" stop-color="#f4f4f4"/></linearGradient></defs>
+<symbol id="ring12" viewBox="0 0 100 100"><path d="M${Array.from({length:12},(_,i)=>PT(47,i*30)).join('L')}Z" fill="#101114" fill-opacity=".72"/>${Array.from({length:12},(_,i)=>[0,1,2,3].map(s=>`<path d="M${lerpP(47.5,i*30,47.5,i*30+30,s/4)}L${lerpP(47.5,i*30,47.5,i*30+30,(s+1.08)/4)}" stroke="hsl(${HMIX(i,(s+.5)/4).toFixed(0)} 88% 55%)" stroke-width="4"/>`).join('')).join('')}</symbol>
+<symbol id="ringm" viewBox="0 0 100 100"><path d="M${Array.from({length:12},(_,i)=>PT(47,i*30)).join('L')}Z" fill="#101114" stroke="#8d9097" stroke-width="3"/></symbol></svg>`);
+const FHUE={yellow:55,orange:32,red:2,magenta:315,blue:225,cyan:190,green:125};
+const fHue=f=>FHUE[((f||'').toLowerCase().match(/yellow-green|yellow|orange|red|magenta|blue|cyan|green/)||[''])[0].replace('yellow-green','green')];
+function wheelSVG(r,o={}){const sel=o.sel==null?-1:o.sel;
+ if(r.type==='mono'){const h=fHue(r.filter);return `<svg class="wheel" viewBox="0 0 100 100" aria-hidden="true"><use href="#ringm"/><circle cx="50" cy="50" r="32" fill="url(#rgm)"/>${h!=null?`<circle cx="50" cy="50" r="13" fill="hsl(${h} 85% 52%)" stroke="#fff" stroke-width="2"/>`:''}</svg>`;}
+ const n=o.big?6:2,c=r.c;let s=`<svg class="wheel" viewBox="${o.nums?'-12 -12 124 124':'0 0 100 100'}" ${o.big?'role="img" aria-label="Colour ring"':'aria-hidden="true"'}><use href="#ring12" width="100" height="100"/>`;
+ for(let i=0;i<12;i++){const a=VR(c[i]),b=VR(c[(i+1)%12]);for(let k=0;k<n;k++)s+=`<path d="M50 50L${lerpP(a,i*30,b,i*30+30,k/n)}L${lerpP(a,i*30,b,i*30+30,(k+1)/n)}Z" fill="hsl(${HMIX(i,(k+.5)/n).toFixed(0)} 78% 56%)" stroke="hsl(${HMIX(i,(k+.5)/n).toFixed(0)} 78% 56%)" stroke-width=".4"/>`;}
+ s+=`<circle cx="50" cy="50" r="24" fill="url(#rgw)"/>`;
+ if(o.big){s+=`<path d="M${Array.from({length:12},(_,i)=>PT(24,i*30)).join('L')}Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".5" stroke-dasharray="1.5 1.5"/><circle cx="50" cy="50" r="9.5" fill="none" stroke="#fff" stroke-width=".8"/>`;
+  if(sel>=0)s+=`<path d="M${PT(9.5,sel*30)}L${PT(VR(c[sel]),sel*30)}" stroke="#111" stroke-width=".9" stroke-dasharray="2 1.6"/>`;
+  c.forEach((v,i)=>{const [x,y]=PT(VR(v),i*30).split(' ');s+=`<circle cx="${x}" cy="${y}" r="${i===sel||sel===99?3:1.7}" fill="hsl(${HUES[i]} 85% ${i===sel?60:52}%)" stroke="${i===sel||sel===99?'#fff':'#111'}" stroke-width="${i===sel||sel===99?1.1:.7}"/>`;
+   if(o.nums){const [tx,ty]=PT(56,i*30).split(' ');s+=`<text x="${tx}" y="${(+ty+2.3).toFixed(1)}" text-anchor="middle" font-size="6.5" font-weight="${i===sel?700:500}" fill="var(--${i===sel?'dial':'ink'})">${v>0?'+':''}${v}</text>`;}
+   if(o.tap){const [hx,hy]=PT(36,i*30).split(' ');s+=`<path d="M50 50L${PT(50,i*30-15)}L${PT(50,i*30+15)}Z" fill="transparent" data-hue="${i}"/>`;}});}
+ else{const pts=c.map((v,i)=>PT(VR(v),i*30)).join('L');s+=`<path d="M${pts}Z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`;}
+ return s+'</svg>';}
+function curveSVG(c,con){const lut=curveLUT(c,con||0),d=Array.from({length:52},(_,i)=>`${i?'L':'M'}${(i/51*100).toFixed(1)} ${(100-lut[i*5]*100).toFixed(1)}`).join('');
+ return `<svg class="curve" viewBox="-2 -2 104 104" aria-hidden="true"><path d="M0 0H100V100H0ZM33.3 0V100M66.6 0V100M0 33.3H100M0 66.6H100" fill="none" stroke="currentColor" stroke-opacity=".3"/><path d="M0 100L100 0" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="3 3"/><path d="${d}" fill="none" stroke="var(--bhot,var(--dial))" stroke-width="3" stroke-linejoin="round"/></svg>`;}
 // favourites, kept on this device
 let FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem('om3fav')||'[]'))}catch(e){}
 const favKey=r=>r.n+'|'+r.a;const isFav=r=>FAV.has(favKey(r));
@@ -501,35 +504,87 @@ function toggleFav(r){const k=favKey(r);FAV.has(k)?FAV.delete(k):FAV.add(k);try{
 let rtype='all',rauth='all';
 const rslug=r=>(r.n+' '+r.a).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const rdl=(r,cls,nohint)=>{const nm=(r.n+' - '+r.a).replace(/[^A-Za-z0-9 ._-]/g,'').trim()+'.JPG';const wb=r.wb?r.wb.split('(')[0].trim():'';const btn=`<a class="btn ${cls||''} owsdl" href="recipes/${rslug(r)}.jpg" download="${esc(nm)}">Download for OM Workspace</a>`;if(nohint)return btn;return btn+`<p class="owshint">On a computer, with the camera plugged in by USB (choose <b>MTP</b>): OM Workspace → Camera → Load Color/Monochrome Profile → drop this file in → pick the C slot and ${r.type==='color'?'COLOR':'MONO'} number. ${wb?`It does not copy white balance: set <b>${esc(wb)}</b> by hand.`:'It does not copy white balance.'}${r.partial?' Settings missing from the original post are at 0.':''}</p>`};
+// ---- the look on the camera's own screen: tap through it, change it, watch the photo change
+const sg=v=>v==null?'—':(v>0?'+':v===0?'±':'')+v;
+const LFILT=['None','Yellow','Orange','Red','Magenta','Blue','Cyan','Green','Yellow-green'],GRAINS=['Off','Low','Medium','High'];
+const LK={k:0,item:0,sel:0,area:0,all:false,x:50,r:null};
+const LITEMS={color:[['vivid','Color<br>Vivid'],['curve',''],['shade',''],['sharp',''],['con','']],mono:[['filter','Color<br>Filter'],['curve',''],['shade',''],['sharp',''],['con',''],['grain','Grain']]};
+const LICON={shade:'<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" fill="currentColor" opacity=".35"/><ellipse cx="12" cy="12" rx="7" ry="4.6" fill="currentColor"/></svg>',sharp:'<b class="rnd">S</b>',con:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>'};
+const LNAME={vivid:'Color Vivid',filter:'Color Filter',curve:'Highlight & Shadow',shade:'Shading',sharp:'Sharpness',con:'Contrast',grain:'Film Grain'},AREA=['Shadow','Midtone','Highlight'];
+const LTIP={vivid:'Twelve colours, each stronger or weaker. Out to the rim is vivid, in to the middle is nearly grey.',filter:'Lightens its own colour and darkens the opposite one, before the picture turns black and white.',curve:'Shadow, midtone and highlight, each lighter or darker.',shade:'Darkens or lightens the corners.',sharp:'How crisp the edges are. Not shown in this preview.',con:'The gap between light and dark.',grain:'Speckle, like black and white film.'};
+function lkCopy(k){const r=RECIPES[k];return {...r,c:r.c?[...r.c]:null,curve:r.curve.map(v=>v||0),shade:r.shade||0,sharp:r.sharp||0,con:r.con||0};}
+function openLook(k,go){LK.k=k;LK.r=lkCopy(k);LK.item=0;LK.sel=0;LK.area=0;LK.all=false;LK.sc=NIGHT_LOOKS.includes(RECIPES[k].n)&&pscene!=='photo'?'neon':pscene;renderLook();document.querySelectorAll('#rgrid .recipe').forEach(x=>x.classList.toggle('on',+x.dataset.k===k));if(go)$('#compare').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}
+function lkChanged(){const a=RECIPES[LK.k],b=lkCopy(LK.k),r=LK.r;return ['c','curve','shade','sharp','con','filter','grain'].some(x=>JSON.stringify(b[x])!==JSON.stringify(r[x]));}
+let lkRaf=0;
+function lkPaint(){if(lkRaf)return;lkRaf=requestAnimationFrame(()=>{lkRaf=0;const a=$('#lkA'),b=$('#lkB'),s=$('#lkS');if(!a)return;drawLook(a,LK.r,LK.sc,640,true);drawLook(b,null,LK.sc,640);s.width=a.width;s.height=a.height;s.getContext('2d').drawImage(a,0,0);});}
+function lkSlide(x){LK.x=Math.max(0,Math.min(100,x));const st=$('#lkStage');st.style.setProperty('--x',LK.x+'%');$('#lkH').setAttribute('aria-valuenow',Math.round(LK.x));}
+const lkItem=()=>LITEMS[LK.r.type][LK.item][0];
+function lkVal(it){const r=LK.r;return it==='vivid'?'':it==='curve'?'':it==='filter'?r.filter:it==='grain'?r.grain:sg(r[it]);}
+function lkCam(){const r=LK.r,it=lkItem(),h=HUES[LK.sel];
+ const left=`<div class="lkname">${r.type==='color'?'COLOR':'MONO'}${lkChanged()?'*':''}</div>`+LITEMS[r.type].map(([k,l],i)=>`<button data-it="${i}" class="${i===LK.item?'on':''}" aria-label="${LNAME[k]}">${k==='curve'?curveSVG(r.curve,r.con).replace('stroke-width="3"','stroke-width="9" class="cl"'):l?`<span>${l}</span>`:LICON[k]}${['shade','sharp','con'].includes(k)?`<i>${sg(r[k])}</i>`:''}</button>`).join('');
+ let mid='';
+ if(it==='vivid')mid=`<div class="lkcap">Color ${LK.all?'All':`<i style="background:hsl(${h} 88% 55%)"></i>`}</div>${wheelSVG(r,{big:1,sel:LK.all?99:LK.sel,tap:1})}<div class="lkcap">Vivid ${LK.all?'':sg(r.c[LK.sel])}</div>`;
+ else if(it==='curve')mid=`<div class="lkcap">${AREA[LK.area]}</div>${curveSVG(r.curve,r.con)}<div class="lkcap">${r.curve.map((v,i)=>`<em class="${i===LK.area?'on':''}">${sg(v)}</em>`).join('')}</div>`;
+ else if(it==='filter')mid=`<div class="lkcap">Color Filter</div>${wheelSVG(r)}<div class="lkcap">${esc(r.filter)}</div>`;
+ else if(it==='grain')mid=`<div class="lkcap">Film Grain</div><div class="lksteps">${GRAINS.map(g=>`<em class="${g===r.grain?'on':''}">${g}</em>`).join('')}</div>`;
+ else{const m=it==='shade'?5:2;mid=`<div class="lkcap">${LNAME[it]}</div><div class="lkbar">${Array.from({length:2*m+1},(_,i)=>`<em class="${i-m===r[it]?'on':''}${i===m?' z':''}"></em>`).join('')}</div><div class="lkcap">${sg(r[it])}</div>`;}
+ $('#lkL').innerHTML=left;$('#lkM').innerHTML=mid;$('#lkM').className='lkmid it-'+it;
+ const f=it==='vivid'?['Front dial','Colour',LK.all?'All twelve':CLOCKNAME[LK.sel]]:it==='curve'?['INFO button','Area',AREA[LK.area]]:it==='filter'?['Front dial','Filter',r.filter.replace(/\s*[+]\d/,'')]:null;
+ const v=it==='vivid'?(LK.all?'All together':sg(r.c[LK.sel])):it==='curve'?sg(r.curve[LK.area]):it==='filter'?((/\+(\d)/.exec(r.filter)||[])[1]||'—'):lkVal(it);
+ const dial=(id,a,b,c)=>`<div class="lkdial"><span>${a} · ${b}</span><div><button data-d="${id}-" aria-label="${b} back">‹</button><b>${esc(String(c))}</b><button data-d="${id}+" aria-label="${b} forward">›</button></div></div>`;
+ $('#lkD').innerHTML=(f?dial('f',...f):'')+dial('r',f?'Rear dial':'A dial',it==='vivid'?'Vivid':it==='filter'?'Strength':LNAME[it]===undefined?'':it==='curve'?'Level':LNAME[it],v);
+ $('#lkT').innerHTML=esc(LTIP[it]);
+ $('#lkBtns').innerHTML=(it==='vivid'?`<button class="btn small" data-a="all">${LK.all?'One colour':'Color All'}</button>`:'')+(lkChanged()?'<button class="btn small" data-a="reset">Reset to the recipe</button>':'');}
+function lkTurn(d){const r=LK.r,it=lkItem(),s=d[1]==='+'?1:-1,cl=(v,m)=>Math.max(-m,Math.min(m,v));
+ if(d[0]==='f'){if(it==='vivid'){LK.all=false;LK.sel=(LK.sel+s+12)%12;}else if(it==='curve')LK.area=(LK.area+s+3)%3;else if(it==='filter'){let i=(Math.max(0,LFILT.findIndex(x=>r.filter.replace(/\s*\+\d/,'').toLowerCase()===x.toLowerCase()))+s+9)%9;r.filter=i?LFILT[i]+' +'+((/\+(\d)/.exec(r.filter)||[0,2])[1]):'None';}}
+ else if(it==='vivid'){if(LK.all)r.c=r.c.map(v=>cl(v+s,5));else r.c[LK.sel]=cl(r.c[LK.sel]+s,5);}
+ else if(it==='curve')r.curve[LK.area]=cl(r.curve[LK.area]+s,7);
+ else if(it==='filter')r.filter=r.filter.replace(/\+(\d)/,(_,n)=>'+'+Math.max(1,Math.min(3,+n+s)));
+ else if(it==='grain')r.grain=GRAINS[Math.max(0,Math.min(3,Math.max(0,GRAINS.indexOf(r.grain))+s))];
+ else r[it]=cl(r[it]+s,it==='shade'?5:2);
+ lkCam();lkPaint();}
+function renderLook(){const el=$('#compare');if(!el)return;const r=RECIPES[LK.k];if(!LK.r)LK.r=lkCopy(LK.k);
+ el.innerHTML=`<div class="lkhead"><button class="lknav" data-n="-1" aria-label="Previous look">‹</button><div><h3>${esc(r.n)}</h3><div class="by">${esc(r.a)}</div></div><button class="lknav" data-n="1" aria-label="Next look">›</button></div>
+ <div class="lkstage" id="lkStage" style="--x:${LK.x}%"><canvas id="lkB"></canvas><canvas id="lkA"></canvas><span class="lkt l">Before</span><span class="lkt r">After</span><div class="lkhandle" id="lkH" tabindex="0" role="slider" aria-label="Slide to compare before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${LK.x}"></div></div>
+ <div class="lkscenes">${PSCENES.map(([k,n])=>k==='photo'?`<label class="${LK.sc==='photo'?'on':''}" tabindex="0">${USERPHOTO?'Yours':'+ Your photo'}<input type="file" accept="image/*" id="cmpFile"></label>${USERPHOTO&&LK.sc!=='photo'?'<button data-sc="photo">Show yours</button>':''}`:`<button data-sc="${k}" class="${k===LK.sc?'on':''}">${n}</button>`).join('')}</div>
+ <p class="lkmood">${esc(r.mood)}</p>
+ <div class="lkcam"><canvas id="lkS"></canvas><div class="lkleft" id="lkL"></div><div class="lkmid" id="lkM"></div></div>
+ <div class="lkdials" id="lkD"></div><p class="lktip" id="lkT"></p><div class="lkbtns" id="lkBtns"></div>
+ <dl class="lkfacts"><div><dt>Start from</dt><dd>${esc(r.base)}</dd></div>${r.wb?`<div><dt>White balance, set by hand</dt><dd>${esc(r.wb)}</dd></div>`:''}<div><dt>Best for</dt><dd>${esc(r.best)}</dd></div>${r.avoid&&r.avoid!=='—'?`<div><dt>Avoid</dt><dd>${esc(r.avoid)}</dd></div>`:''}</dl>
+ <button class="btn primary dialbtn" data-k="${LK.k}">Dial it in step by step</button>
+ ${rdl(r)}
+ <details class="lmore"><summary>Every number, and where it came from</summary>${lookSettings(r,{})}${r.note?`<p class="muted" style="font-size:13px">${esc(r.note)}</p>`:''}${r.src?`<p><a href="${r.src}" target="_blank" rel="noopener">Source</a></p>`:''}</details>`;
+ lkCam();lkPaint();}
+const renderCompare=renderLook;
+function lkScene(k){pscene=LK.sc=k;try{localStorage.setItem('om3pscene',k)}catch(e){}renderLook();renderRecipes();}
+function lkReady(){renderLook();renderRecipes();if(typeof renderSlots==='function')renderSlots();if(typeof renderTour==='function')renderTour();}
+function onPhotoReady(){Object.keys(PBASE).forEach(k=>{if(k.startsWith('photo'))delete PBASE[k]});Object.keys(PREV).forEach(k=>{if(k.endsWith('|photo'))delete PREV[k]});if(typeof simPhotoReady==='function')simPhotoReady();if(LK.r&&$('#lkA')){renderLook();if(pscene==='photo')renderRecipes();}}
+$('#compare').addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
+ if(b=q('[data-n]')){const L=lkList(),i=L.indexOf(LK.k);openLook(L[(Math.max(0,i)+ +b.dataset.n+L.length)%L.length]);}
+ else if(b=q('[data-sc]'))lkScene(b.dataset.sc);
+ else if(b=q('[data-it]')){LK.item=+b.dataset.it;lkCam();}
+ else if(b=q('[data-hue]')){LK.sel=+b.dataset.hue;LK.all=false;lkCam();}
+ else if(b=q('[data-d]')){const id=b.dataset.d;lkTurn(id);const n=$(`#lkD [data-d="${id}"]`);n&&n.focus({preventScroll:true});}
+ else if(b=q('[data-a]')){if(b.dataset.a==='all')LK.all=!LK.all;else LK.r=lkCopy(LK.k);lkCam();lkPaint();}
+ else if(b=q('.dialbtn'))diOpen(+b.dataset.k);});
+$('#compare').addEventListener('change',e=>{if(e.target.id==='cmpFile')loadUserPhoto(e.target.files[0],()=>{pscene=LK.sc='photo';try{localStorage.setItem('om3pscene','photo')}catch(er){}onPhotoReady();});});
+{const el=$('#compare');let on=false;const mv=e=>{const b=$('#lkStage').getBoundingClientRect();lkSlide((e.clientX-b.left)/b.width*100);};
+ el.addEventListener('pointerdown',e=>{if(!e.target.closest('#lkStage'))return;on=true;try{$('#lkStage').setPointerCapture(e.pointerId)}catch(_){}mv(e);});
+ el.addEventListener('pointermove',e=>{if(on)mv(e);});['pointerup','pointercancel'].forEach(n=>el.addEventListener(n,()=>{on=false;}));
+ el.addEventListener('keydown',e=>{if(e.target.id==='lkH'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();lkSlide(LK.x+(e.key==='ArrowRight'?5:-5));}});}
 const AUTH=['all',...new Set(RECIPES.map(r=>r.a))];
-const rchips=$('#rchips'),achips=$('#achips');
+const rchips=$('#rchips');
 [['all','All'],['color','Colour'],['mono','Mono'],['fav','★ Favourites']].forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{rtype=k;renderRecipes();};b.dataset.k=k;rchips.appendChild(b);});
-AUTH.forEach(a=>{const b=document.createElement('button');b.textContent=a==='all'?'All authors':a;b.onclick=()=>{rauth=a;renderRecipes();};b.dataset.k=a;achips.appendChild(b);});
+$('#rauth').innerHTML=AUTH.map(a=>`<option value="${esc(a)}">${a==='all'?'All makers':esc(a)}</option>`).join('');$('#rauth').onchange=e=>{rauth=e.target.value;renderRecipes();};
+const lkShown=()=>RECIPES.filter(r=>(rtype==='all'||r.type===rtype||(rtype==='fav'&&isFav(r)))&&(rauth==='all'||r.a===rauth));
+const lkList=()=>{const l=lkShown().map(r=>RECIPES.indexOf(r));return l.length?l:RECIPES.map((_,i)=>i);};
 function renderRecipes(){
  rchips.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===rtype));
- achips.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===rauth));
- const list=RECIPES.filter(r=>(rtype==='all'||r.type===rtype||(rtype==='fav'&&isFav(r)))&&(rauth==='all'||r.a===rauth));
- $('#rcount').textContent=`${list.length} recipes · tap one for the full numbers`;
- $('#rgrid').innerHTML=list.map((r,i)=>{
-  const cg=r.type==='color'?`<div class="cgrid">${r.c.map((v,j)=>`<div><i style="background:hsl(${HUES[j]} 80% 52%)"></i>${j===0?12:j} · ${CLOCKNAME[j]}<b>${v>0?'+':''}${v}</b></div>`).join('')}</div>`:`<p><b>Colour filter:</b> ${esc(r.filter)} · <b>Grain:</b> ${esc(r.grain)} · <b>Tone:</b> ${esc(r.tone)}</p>`;
-  const cv=r.curve.map(v=>v==null?'—':(v>0?'+':'')+v);
-  return `<div class="recipe" data-i="${RECIPES.indexOf(r)}"><div class="top">${wheelSVG(r)}<div><div class="rtitle"><h3>${esc(r.n)}</h3><button class="fav ${isFav(r)?'on':''}" data-k="${RECIPES.indexOf(r)}" aria-pressed="${isFav(r)}" aria-label="Favourite ${esc(r.n)}">${isFav(r)?'★':'☆'}</button></div><div class="by">${esc(r.a)}</div><div class="mood">${esc(r.mood)}</div><div class="tags"><span class="tag base">${esc(r.base)}</span>${r.wb?`<span class="tag">WB ${esc(r.wb)}</span>`:''}${r.partial?'<span class="tag" style="color:var(--amber)">partial</span>':''}</div></div></div>
-  <div class="rdetail">
-   <img class="thumb" alt="Preview of ${esc(r.n)}" src="${previewFor(r)}">
-   <button class="btn primary dialbtn" data-k="${RECIPES.indexOf(r)}" style="width:100%;margin:10px 0 4px">Dial it in step by step</button>
-   ${rdl(r)}
-   ${cg}
-   <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-top:6px">
-    <div><b>Curve</b> — Shadow ${cv[0]} · Midtone ${cv[1]} · Highlight ${cv[2]}<br><b>Shading</b> ${r.shade??'—'} · <b>Sharpness</b> ${r.sharp==null?'—':(r.sharp>0?'+':'')+r.sharp} · <b>Contrast</b> ${r.con==null?'—':(r.con>0?'+':'')+r.con}</div>
-    ${curveSVG(r.curve)}
-   </div>
-   <p style="margin-top:8px"><b>Best for:</b> ${esc(r.best)}${r.avoid&&r.avoid!=='—'?`<br><b>Avoid:</b> ${esc(r.avoid)}`:''}</p>
-   ${r.partial?'<p class="partial">The source only lists part of this curve — fill the rest by eye or check the original post.</p>':''}
-   ${r.src?`<p><a href="${r.src}" target="_blank" rel="noopener">Source</a></p>`:`<p class="muted" style="font-size:12.5px">${esc(r.note||'From the author\'s published sheet (v3.0, Jan 2026).')}</p>`}
-  </div></div>`;
- }).join('');
-}
-$('#rgrid').addEventListener('click',e=>{const f=e.target.closest('.fav');if(f){e.stopPropagation();toggleFav(RECIPES[+f.dataset.k]);f.classList.toggle('on');const on=f.classList.contains('on');f.textContent=on?'★':'☆';f.setAttribute('aria-pressed',on);if(rtype==='fav')renderRecipes();return;}const c=e.target.closest('.recipe');if(c&&!e.target.closest('a'))c.classList.toggle('open');});
+ const list=lkShown();$('#rcount').textContent=list.length?`${list.length} looks. Tap one to open it above.`:'Nothing here yet. Tap the star on a look to keep it here.';
+ $('#rgrid').innerHTML=list.map(r=>{const k=RECIPES.indexOf(r);
+  return `<div class="recipe ${k===LK.k?'on':''}" data-k="${k}"><button class="ropen" data-k="${k}" aria-label="Open ${esc(r.n)} by ${esc(r.a)}"><span class="rpic"><img alt="" data-pv="${k}|${pscene}">${wheelSVG(r)}</span><b>${esc(r.n)}</b><span class="by">${esc(r.a)}</span></button><button class="fav ${isFav(r)?'on':''}" data-k="${k}" aria-pressed="${isFav(r)}" aria-label="Favourite ${esc(r.n)}">${isFav(r)?'★':'☆'}</button></div>`;}).join('');
+ lazyPv();}
+$('#rgrid').addEventListener('click',e=>{const f=e.target.closest('.fav');if(f){toggleFav(RECIPES[+f.dataset.k]);const on=isFav(RECIPES[+f.dataset.k]);f.classList.toggle('on',on);f.textContent=on?'★':'☆';f.setAttribute('aria-pressed',on);if(rtype==='fav')renderRecipes();return;}const c=e.target.closest('.ropen');if(c)openLook(+c.dataset.k,true);});
 $('#bases').innerHTML=`<dl class="kv">${Object.entries(BASES).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><p class="muted" style="font-size:13px;margin:8px 0 0">COLOR 1–3 and MONO 1–3 match the Pen-F; COLOR 4 and MONO 4 are new to the OM-3. Every recipe here overrides the base's colour values anyway — the base mostly matters for mono grain and the hidden curve.</p>`;
 renderRecipes();
 // ---- theme toggle
@@ -538,9 +593,27 @@ try{const t=localStorage.getItem('om3theme');if(t)root.dataset.theme=t;}catch(e)
 $('#theme').onclick=()=>{const cur=root.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const nx=cur==='dark'?'light':'dark';root.dataset.theme=nx;try{localStorage.setItem('om3theme',nx)}catch(e){}};
 
 // ---- overview map follows genre
-const _r2=render;render=function(){_r2();const g=GENRES.find(x=>x.k===genre);$('#mapSlotName').textContent=`${g.c} · ${g.n}`;$('#wGenre').textContent=g.n;
- document.querySelectorAll('#mapSlots text').forEach((t,i)=>{t.setAttribute('fill',GENRES[i].k===genre?'var(--amber)':'var(--ink)')});renderTree();};
+const _r2=render;render=function(){_r2();const g=GENRES.find(x=>x.k===genre);$('#wGenre').textContent=g.n;renderTree();};
 
+// ---- overview: a short picture tour
+function tourPic(k){const g=GENRES.find(x=>x.k===genre);
+ if(k==='dial'){const L=['P','A','S','M','B','C5','C4','C3','C2','C1'],cur=L.indexOf(g.c),st=360/L.length;return `<svg viewBox="0 0 300 200"><circle cx="150" cy="118" r="80" fill="#1b1d20" stroke="#4a4d54" stroke-width="3"/>${Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180;return `<path d="M${(150+80*Math.sin(a)).toFixed(1)} ${(118-80*Math.cos(a)).toFixed(1)}L${(150+86*Math.sin(a)).toFixed(1)} ${(118-86*Math.cos(a)).toFixed(1)}" stroke="#4a4d54" stroke-width="3"/>`}).join('')}<circle cx="150" cy="118" r="34" fill="#25282c"/><g class="tdial" style="transform:rotate(${-cur*st}deg)">${L.map((l,i)=>{const s=GENRES.find(x=>x.c===l);return `<g transform="rotate(${i*st} 150 118)"><text x="150" y="64" text-anchor="middle" font-size="19" font-weight="650" fill="${i===cur?'#ff6a4d':s?'#fff':'#8d9097'}" ${s?`data-g="${s.k}" style="cursor:pointer"`:''}>${l}</text></g>`}).join('')}</g><path d="M150 26l-7-12h14z" fill="#ff6a4d"/><text x="150" y="123" text-anchor="middle" font-size="13" fill="#d9dadd">${esc(g.n)}</text></svg>`;}
+ if(k==='dials'){const d=DIALS[g.mode];const cap=s=>s[0].toUpperCase()+s.slice(1);const kn=(x,y,r)=>Array.from({length:30},(_,i)=>{const a=i*12*Math.PI/180;return `M${(x+r*Math.cos(a)).toFixed(1)} ${(y+r*Math.sin(a)).toFixed(1)}L${(x+(r+5)*Math.cos(a)).toFixed(1)} ${(y+(r+5)*Math.sin(a)).toFixed(1)}`}).join('');
+  return `<svg viewBox="0 0 300 200"><rect x="58" y="4" width="76" height="62" rx="5" fill="#25282c" stroke="#4a4d54" stroke-width="2"/><path d="M58 22h76M58 34h76M58 46h76" stroke="#4a4d54" stroke-width="2"/><rect x="14" y="62" width="272" height="72" rx="16" fill="#1b1d20" stroke="#4a4d54" stroke-width="2"/><rect x="68" y="62" width="56" height="78" rx="6" fill="#25282c" stroke="#4a4d54" stroke-width="2"/><circle cx="40" cy="98" r="14" fill="#25282c" stroke="#4a4d54" stroke-width="2"/><circle cx="188" cy="102" r="17" fill="#25282c" stroke="#4a4d54" stroke-width="2"/><circle cx="234" cy="84" r="14" fill="#2a2c30"/><path d="${kn(234,84,14)}" stroke="#ff6a4d" stroke-width="3"/><circle cx="234" cy="84" r="7" fill="#d9dadd"/><circle cx="244" cy="122" r="11" fill="#2a2c30"/><path d="${kn(244,122,11)}" stroke="#ff6a4d" stroke-width="3"/>
+  <path d="M234 64V50M244 139v12" stroke="#ff6a4d" stroke-width="1.5"/><text x="290" y="26" text-anchor="end" font-size="11" fill="#8d9097">Front dial, by the shutter</text><text x="290" y="42" text-anchor="end" font-size="13" font-weight="650" fill="#fff">${cap(DNAME[d.front])}</text><text x="290" y="166" text-anchor="end" font-size="11" fill="#8d9097">Rear dial, under your thumb</text><text x="290" y="183" text-anchor="end" font-size="13" font-weight="650" fill="#fff">${cap(DNAME[d.rear])}</text><text x="14" y="183" font-size="11" fill="#8d9097">${g.c}, seen from above</text></svg>`;}
+ if(k==='looks'){const r=RECIPES.find(x=>x.n==='Velvia 100 / Ilfochrome')||RECIPES[0];return `<div class="tsplit"><canvas data-tl="temple|"></canvas><canvas data-tl="temple|${RECIPES.indexOf(r)}" class="half"></canvas>${wheelSVG(r)}</div>`;}
+ if(k==='cp')return `<svg viewBox="0 0 300 200">${[0,1,2,3].map(i=>`<g transform="translate(${26+i*16} ${30+i*12})" opacity="${.4+i*.2}"><rect width="104" height="72" rx="4" fill="#2a2c30" stroke="#8d9097"/><path d="M6 62l26-34 18 22 14-16 34 28z" fill="#5c6169"/><circle cx="78" cy="${18+i*2}" r="7" fill="#d9dadd"/></g>`).join('')}<path d="M190 104h22m-8-8l8 8-8 8" fill="none" stroke="#ff6a4d" stroke-width="3"/><rect x="222" y="66" width="70" height="76" rx="6" fill="#ff6a4d"/><path d="M228 134l20-32 14 20 10-14 14 26z" fill="#7a2415"/><circle cx="272" cy="84" r="8" fill="#fff"/><rect x="228" y="162" width="58" height="24" rx="12" fill="#2a2c30" stroke="#8d9097"/><text x="257" y="179" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">CP</text></svg>`;
+ return `<div class="tsplit"><canvas data-tl="cat|"></canvas><svg class="tover" viewBox="0 0 300 200"><rect x="35" y="14" width="205" height="172" rx="4" fill="none" stroke="#fff" stroke-width="2"/><rect x="88" y="52" width="50" height="46" rx="3" fill="none" stroke="#5dff7e" stroke-width="3"/></svg></div>`;}
+const TOUR=[['dial','One turn, five cameras','C1 to C5 each bring back a whole setup. Tap one to try it.','planner','See my slots'],
+ ['dials','Two dials do most of the work','In A and S, your thumb sets the main thing and the front dial makes it brighter or darker.','buttons','Learn the buttons'],
+ ['looks','A look for every mood','The Creative Dial on the front holds four colour and four black-and-white looks in each slot.','sims','Play with looks'],
+ ['focus','Half-press, and it finds the eye','Switch on Subject Detection for people, birds or pets, and focus follows them.','focus','Focus help'],
+ ['cp','Many shots, one photo','Hold CP and turn a dial for smooth water, darker skies or deeper focus.','workflow','When to use it']];
+function renderTour(){const el=$('#tour');if(!el)return;const x=el.scrollLeft;
+ el.innerHTML=TOUR.map(([k,t,d,s,b])=>`<article class="tcard"><div class="tpic">${tourPic(k)}</div><h3>${t}</h3><p>${d}</p><a href="#${s}" data-go="${s}">${b} ›</a></article>`).join('');el.scrollLeft=x;
+ el.querySelectorAll('canvas[data-tl]').forEach(c=>{const [sc,k]=c.dataset.tl.split('|');drawLook(c,k===''?null:RECIPES[+k],sc,480);});}
+$('#tour').addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){const i=GENRES.findIndex(x=>x.k===g.dataset.g);document.querySelectorAll('#dial button')[i].click();}});
+const _rTour=render;render=function(){_rTour();renderTour();};
 // ---- decision tree
 const TREE={"q": "What are you looking at?", "o": [{"l": "A landscape or view", "n": {"q": "What is the light and movement like?", "o": [{"l": "Even light, nothing special", "a": {"t": "C1 · 9mm or 12-40", "d": "A, f/5.6–8, ISO 200. Focus about a third of the way in."}}, {"l": "Bright sky, dark ground", "a": {"t": "C1 + Live GND", "d": "Hold CP and turn to Live GND. Start at GND4, Medium edge, line on the horizon. It works in A."}}, {"l": "I want water or cloud smooth", "a": {"t": "Dial to S + Live ND", "d": "Live ND does not work in A. ISO 200, ND64, about 1/2 s in daylight. Brace on something solid."}}]}}, {"l": "A bird or animal", "n": {"q": "What is it doing?", "o": [{"l": "Moving fast", "a": {"t": "C2 · 75mm", "d": "S, 1/2000 s, Auto ISO, C-AF with bird or animal detection. Follow it before you press."}}, {"l": "Sitting, about to go", "a": {"t": "C2 + Pro Capture", "d": "Half-press and hold, then press fully when it goes. It saves the frames from just before."}}]}}, {"l": "People or street", "n": {"q": "What do you want?", "o": [{"l": "Sharp, by day", "a": {"t": "C3 · 20mm, 12-40 or 45mm", "d": "S, 1/250 s, Auto ISO, face and eye detection."}}, {"l": "Sharp, at night", "a": {"t": "C3 · 20mm", "d": "S, 1/60–1/125 s, Auto ISO to 6400, exposure compensation −0.7 to −1.3. COLOR 3 is Tokyo Cyberpunk."}}, {"l": "Blurred crowds or light trails", "a": {"t": "C3 + Live ND", "d": "ISO 200–800. Crowds 1/2–1 s, traffic 4–8 s. Brace on a railing."}}, {"l": "A portrait", "a": {"t": "Dial to A · 45mm, or 60mm macro", "d": "45mm at f/1.8–2.8, or the 60mm at f/2.8 with its limiter switch at 0.4 m–∞. Eye detection on, focus on the near eye."}}]}}, {"l": "Something small: insect, flower, toy, food", "n": {"q": "Is it keeping still?", "o": [{"l": "Yes, and I want it all sharp", "a": {"t": "C4 · 60mm macro + Focus Stacking", "d": "A, f/4–5.6, 10 shots (5–8 handheld), differential 2–3, limiter switch 0.19–0.4 m. Focus just behind the front edge."}}, {"l": "Yes, with a soft background", "a": {"t": "C4 · 60mm macro", "d": "A, f/2.8–4, one shot, 1/250 s or faster handheld. Focus on the part that matters."}}, {"l": "No, it moves", "a": {"t": "C4 · 60mm macro, single shots", "d": "Focus Stacking off. f/5.6–8, 1/250 s or faster, ISO Auto. Rock in and out and shoot a burst."}}]}}, {"l": "The night", "n": {"q": "What is in the picture?", "o": [{"l": "City lights, camera braced", "a": {"t": "C5", "d": "M, ISO 200, f/5.6–8, start at 4 s, stabiliser off, 2-second timer."}}, {"l": "Light trails building up", "a": {"t": "Dial to B · Live Composite", "d": "Live Composite is on B, not C5. Press to set the base frame, press to start, press to stop."}}, {"l": "Stars", "a": {"t": "C5 · 9mm", "d": "M, f/1.7–2, 10–15 s, ISO 1600–3200, Starry Sky AF."}}]}}]};
 let treePath=[];
@@ -564,7 +637,7 @@ function lookSettings(r,it){const f=v=>v==null?'—':(v>0?'+':'')+v;
  const wb=it.wb?`<h4 class="lh">White balance</h4><div class="lrows"><div style="grid-column:1/-1">${esc(it.wb)}</div></div>`:'';
  return `<div class="lset">${wheel}${tone}${wb}${r.partial?'<p class="partial">The source only gives part of this curve.</p>':''}</div>`;}
 const NIGHT_LOOKS=['Neon Noir','Tokyo Noir','Tokyo Cyberpunk','Mono-Crunch','Static'];
-const PREV_AT={};function previewAt(r,sc){const k=sc+'|'+r.n+'|'+r.a;if(!PREV_AT[k])PREV_AT[k]=renderPreview(r,sc);return PREV_AT[k];}
+
 // ---- slot planner (v2: each look carries its profile number and WB mode)
 const PRESET=[
  {genre:'landscape',color:[{n:'OMTC Soft',a:"Ali O'Keefe",p:1,wb:'Auto · shift A2 · Keep Warm Colour off'},{n:'OMTC Chrome',a:"Ali O'Keefe",p:4,wb:'Custom 5600K · shift A1 M2'}],mono:[{n:'High Noon',a:'Jerred Z',p:1}]},
@@ -600,7 +673,7 @@ function renderSlots(){
    return `<div class="look"><div class="mini">${wheelSVG(r)}<span class="lname"><b>${esc(r.n)}</b><br><span class="by">${esc(r.a)}</span></span><select class="psel" data-s="${i}" data-t="${type}" data-j="${j}" aria-label="Profile number">${[1,2,3,4].map(p=>`<option value="${p}" ${p===it.p?'selected':''}>${PNAME(type,p)}</option>`).join('')}</select><button class="x" data-s="${i}" data-t="${type}" data-j="${j}" aria-label="Remove ${esc(r.n)}">×</button></div>
    <div class="luse">To use: Creative Dial <b>${P}</b>${wbm?` · WB <b>${esc(wbm)}</b>`:''}</div>
    <div class="lbest">${esc(best)}</div>
-   <details class="lmore"><summary>Settings</summary>${lookSettings(r,it)}</details><details class="lmore"><summary>Preview and details</summary><img class="thumb" loading="lazy" alt="Preview of ${esc(r.n)}${night?' on the Tokyo night scene':''}" src="${previewAt(r,night?'neon':pscene)}"><p class="lmood">${esc(r.mood)}</p><p><b>Best for:</b> ${esc(r.best)}${r.avoid&&r.avoid!=='—'?`<br><b>Avoid:</b> ${esc(r.avoid)}`:''}</p><button class="btn small dialslot" data-k="${k}" data-slot="${slotName(i)}" data-p="${it.p}" data-wb="${esc(it.wb||'')}">Dial it in step by step</button>${rdl(r,'small')}</details></div>`}).join('')
+   <details class="lmore"><summary>Settings</summary>${lookSettings(r,it)}</details><details class="lmore"><summary>Preview and details</summary><img class="thumb" alt="Preview of ${esc(r.n)}${night?' on the neon street':''}" data-pv="${k}|${night?'neon':pscene}"><p class="lmood">${esc(r.mood)}</p><p><b>Best for:</b> ${esc(r.best)}${r.avoid&&r.avoid!=='—'?`<br><b>Avoid:</b> ${esc(r.avoid)}`:''}</p><button class="btn small dialslot" data-k="${k}" data-slot="${slotName(i)}" data-p="${it.p}" data-wb="${esc(it.wb||'')}">Dial it in step by step</button>${rdl(r,'small')}</details></div>`}).join('')
    +(list.length<4?`<div class="mini add" data-s="${i}" data-t="${type}">+ add ${type==='color'?'colour':'mono'} (${list.length}/4)</div>`:'');
   const used=t=>s[t].map(x=>x.p);const clash=['color','mono'].some(t=>new Set(used(t)).size!==used(t).length);
   const wbMode=w=>{const m=(w||'').split('·')[0].trim();return /custom|cwb|\d{4,5}\s*k/i.test(m)?'Custom':m.split(' ')[0];};const wbdup=wbClash(s);const wbclash=!!wbdup;
@@ -612,7 +685,7 @@ function renderSlots(){
  $('#slots').querySelectorAll('.psel').forEach(sel=>sel.onchange=()=>{plan[+sel.dataset.s][sel.dataset.t][+sel.dataset.j].p=+sel.value;savePlan();renderSlots();});
  $('#slots').querySelectorAll('.x').forEach(b=>b.onclick=()=>{plan[+b.dataset.s][b.dataset.t].splice(+b.dataset.j,1);savePlan();renderSlots();});
  $('#slots').querySelectorAll('.add').forEach(b=>b.onclick=()=>openPicker(+b.dataset.s,b.dataset.t));
- $('#slots').querySelectorAll('.dialslot').forEach(b=>b.onclick=()=>diOpen(+b.dataset.k,{slot:b.dataset.slot,p:+b.dataset.p,wb:b.dataset.wb}));
+ lazyPv();$('#slots').querySelectorAll('.dialslot').forEach(b=>b.onclick=()=>diOpen(+b.dataset.k,{slot:b.dataset.slot,p:+b.dataset.p,wb:b.dataset.wb}));
 }
 function openPicker(si,type){
  $('#pickTitle').textContent=`${slotName(si)} · add a ${type==='color'?'colour':'mono'} look`;
@@ -691,32 +764,499 @@ $('#gq').addEventListener('input',e=>renderGloss(e.target.value));
 // ---- boot
 
 // ===== menu simulator
-const MTABS=[['Photo 1','1'],['Photo 2','2'],['AF','AF'],['Gear','⚙'],['Wrench','🔧']];
-let mt=0,mp=0,mi=0,mfocus='page';
-function menuData(){const g=genre;const tab=MTABS[mt][0];const rows=DATA.filter(r=>r.tab===tab);const pages=[...new Set(rows.map(r=>r.section))];return{rows,pages};}
+const MENUTXT=`@1|Camera 1
+#1. Basic Settings/Image Quality
+Custom Mode||78|Your C1 to C5 slots. Set the camera up how you like, then open a slot here and choose Assign to store it.
+>C1|Recall · Assign · Save Settings · Name
+>C2|Recall · Assign · Save Settings · Name
+>C3|Recall · Assign · Save Settings · Name
+>C4|Recall · Assign · Save Settings · Name
+>C5|Recall · Assign · Save Settings · Name
+Image Quality|LF|209|The file the camera writes. LF is a large, fine JPEG. LF+RAW adds a safety copy you can rework later.
+Image Quality Detailed Settings||215|The four JPEG size and compression choices you can pick from.
+>1|Large · SF
+>2|Large · F
+>3|Large · N
+>4|Middle · N
+Image Aspect|4:3|217|The shape of the frame. 4:3 uses the whole sensor.
+Image Review|Off|55|Shows each photo for a moment after you take it.
+Shading Comp.|Off|218|Brightens dark corners caused by the lens. Can add a little noise at high ISO.
+#2. Picture Mode/WB
+Picture Mode|Natural|220|How colours are treated when the Creative Dial is not on COLOR or MONO.
+Picture Mode Settings|All on|231|Hide picture modes you never use, so the list is shorter.
+WB|WB Auto|232|White balance: how warm or cool the picture is. A look does not carry this, so check it when you switch looks.
+All WB Compensation||238|Nudges every white balance setting at once, amber to blue and green to magenta.
+>A-B|0
+>G-M|0
+WB Auto: Keep Warm Color|On|239|Keeps the glow of warm lamps in auto white balance. Many looks here ask for Off.
+Flash+WB|Off|240|A separate white balance for flash photos.
+Color Space|sRGB|241|sRGB is right for phones, screens and most prints.
+#3. ISO/Noise Reduction
+ISO-A Upper/Default||167|How far Auto ISO may climb, and where it likes to sit.
+>Upper Limit|25600
+>Default|200
+ISO-A Lowest S/S|Auto|168|The slowest shutter speed before Auto ISO starts to climb.
+ISO-Auto|P/A/S/M|169|Which modes may use Auto ISO.
+ISO Step|1/3EV|166|How big each click of ISO is.
+Noise Filter|Standard|170|Smooths grain at high ISO. Low keeps more texture.
+Low ISO Processing|Drive Priority|171|For bursts at low ISO: keep shooting longer, or put detail first.
+Noise Reduction|Auto|172|Cleans up long exposures. Auto works only when the camera is warm, and can double the wait.
+#4. Exposure
+Flicker Scan|Off|155|Fine-tunes shutter speed so LED signs and screens do not show dark bands.
+EV Step|1/3EV|153|How big each click of shutter, aperture and compensation is.
+Exposure Shift||154|Makes every photo a touch brighter or darker. Normally left alone.
+>ESP|±0
+>Center-weighted|±0
+>Spot|±0
+#5. Metering
+Metering|ESP|157|How the camera judges brightness. ESP looks at the whole frame.
+Metering during AEL|Auto|159|Which metering to use when you lock exposure.
+AEL Auto Reset|No|160|Whether the lock lets go after the shot.
+AEL by half-pressing shutter|S-AF Only|161|Half-pressing locks brightness as well as focus.
+Metering during burst|Yes|162|Judges brightness again for every frame in a burst.
+AF Target Spot Metering|All on|163|With spot metering, measures where your focus target is, not the middle.
+#6. Flash
+Flash RC Mode|Off|183|Controls separate wireless flashes.
+Flash X-Sync.|1/250sec|184|The fastest shutter speed used with normal flash.
+Flash Slow Limit|1/60sec|185|The slowest shutter speed the camera picks with flash.
+Flash+Exposure Comp.|Off|186|Adds your exposure compensation to the flash as well.
+Balanced Flash Metering|Off|187|Balances the subject with the background when using flash.
+Flash Mode Settings||181|Red-eye and the timing of the flash.
+>Reduce Red-eye|No
+>Synchro Settings|First Curtain
+#7. Drive Mode
+Drive/Self-timer|Single|188|One photo, a burst, a timer or Pro Capture.
+Anti-Flicker Shooting|Off|201|Times each shot to the bright moment of flickering indoor lights.
+Sequential Shooting Settings||191|How fast each kind of burst runs, and when it stops.
+>Sequential|6fps
+>Silent Sequential|20fps
+>Silent SH1|120fps
+>Silent SH2|50fps
+>ProCap|20fps · 10 before
+>ProCap SH1|120fps · 48 before
+>ProCap SH2|50fps · 20 before
+Self-timer Settings||193|Which timers show up in the Drive list.
+>12 sec|On
+>Silent 12 sec|Off
+>2 sec|On
+>Silent 2 sec|On
+>Custom|3 frames · 1sec
+>Silent Custom|Off
+Anti-Shock Settings||195|A tiny wait after the first shutter movement, so the camera is still.
+>Anti-Shock|Off
+>Waiting Time|0sec
+Silent Settings||196|What is still allowed when the camera is silent.
+>Waiting Time|0sec
+>Noise Reduction|Off
+>Focus beep|Not Allow
+>AF Illuminator|Not Allow
+>Flash Mode|Not Allow
+#8. Image Stabilizer
+Image Stabilizer|S-IS Auto|202|Steadies the sensor while you hold the camera. Off when the camera is clamped solid.
+Burst Image Stabilizer|Fps Priority|206|In bursts, keep the speed up or steady every frame.
+Half-press Image Stabilizer|On|205|Steadies the view while you half-press.
+Handheld Assist|Off|207|Draws how much you are moving during a slow shutter. Good practice when you have no tripod.
+Lens I.S. Priority|Off|208|For other makers' lenses with their own stabiliser. None of your lenses has one.
+@2|Camera 2
+#1. Computational Modes
+High Res Shot||243|Joins several shots into one very large photo. For still subjects.
+>High Res Shot|Off
+>Image Quality|HF+RAW
+>RAW Recording Bit|12bit
+>Waiting Time|0sec
+>Flash Charge Time|0sec
+Live ND Shooting||247|Like dark glass on the lens, so water and crowds can blur by day. S and M only.
+>Live ND Shooting|Off
+>ND Number|ND8 (3EV)
+>LV Simulation|On
+Live GND Shooting||250|Darkens just the sky. You move and turn the line on the screen.
+>Live GND Shooting|Off
+>GND Number|GND8 (3EV)
+>Filter Type|Soft
+>Filter Auto Rotate|On
+Focus Stacking||254|Joins shots focused at different distances, so more of a close-up is sharp.
+>Focus Stacking|Off
+>Set number of shots|8
+>Set focus differential|5
+>Flash Charge Time|0sec
+HDR|Off|257|Joins light and dark shots so both sky and shadow keep detail.
+Multiple Exposure||259|Lays one photo over another.
+>Multiple Exposure|Off
+>Auto Gain|Off
+>Overlay|Off
+#2. Other Shooting Functions
+Digital Tele-converter|Off|263|Crops the middle and enlarges it two times.
+Interval Shooting||264|Takes a photo every so often, and can build a time-lapse film.
+>Interval Shooting|Off
+>Number of Frames|100
+>Start Waiting Time|00:00:01
+>Interval Length|00:00:01
+>Interval Mode|Time Priority
+>Exposure Smoothing|On
+>Time Lapse Movie|Off
+>Movie Settings|4K · 10fps
+Keystone Comp.|Off|268|Straightens buildings that lean back when you look up.
+Fisheye Compensation||270|Straightens the curve of a fisheye lens.
+>Fisheye Compensation|Off
+>Angle|1
+>Underwater Correction|Off
+BULB/TIME/COMP Settings||273|Settings for B on the mode dial: long exposures and Live Composite.
+>Bulb/Time Focusing|On
+>Bulb/Time Timer|8min
+>Live Composite Timer|3h
+>Bulb/Time Monitor|-7
+>Live Bulb|Off
+>Live Time|0.5sec
+>Composite Settings|1/2sec
+#3. Bracketing
+AE BKT|Off|275|The same photo, darker and lighter.
+WB BKT||277|The same photo, warmer and cooler.
+>A-B|Off
+>G-M|Off
+FL BKT|Off|278|The same photo at different flash strengths.
+ISO BKT|Off|279|The same photo at different ISO values.
+ART BKT|Off|280|The same photo with several art filters.
+Focus BKT||282|A set focused from near to far. You join them later on a computer.
+>Focus BKT|Off
+>Set number of shots|99
+>Set focus differential|5
+>Flash Charge Time|0sec
+@AF|Autofocus
+#1. AF
+AF Mode|S-AF|98|S-AF focuses once. C-AF keeps following. MF is by hand.
+AF+MF|Off|111|Focus with the camera, then fine-tune with the ring.
+Starry Sky AF Setting||117|How the camera hunts for focus on stars.
+>AF Priority|Speed
+>AF Operation|AF-ON Start/Stop
+>Release Priority|Off
+AF by half-pressing shutter||113|Whether a half-press focuses. Turn it off only if you focus with your thumb.
+>S-AF|Yes
+>C-AF/C-AF+TR|Yes
+AF-ON in MF mode|No|115|Lets the AF-ON button focus for you while you are in manual focus.
+Release Priority||116|Whether the camera may fire before it is sure of focus.
+>S-AF|Off
+>C-AF/C-AF+TR|On
+#2. AF
+Subject Detection|Off|118|Finds and follows people, birds, cats and dogs, cars, planes or trains.
+Subject Detection C-AF Setting||121|How far it may follow a subject across the frame.
+>Photo C-AF Area|All
+>Movie C-AF Area|All
+>Movie C-AF when no subject|Yes
+Subject Detection AF Button||123|Whether each button prefers the subject or your target.
+>Shutter button|Subject Priority
+>AF-ON|Subject Priority
+Eye Detection Frame|On|124|Draws a small box on the eye.
+#3. AF
+AF Illuminator|On|133|A lamp that helps focus in the dark. Turn it off in quiet places.
+AF Area Pointer|On1|134|The green box that shows where the camera focused.
+#4. AF
+C-AF Sensitivity|±0|126|How quickly focus jumps when the distance changes. Lower ignores things that pass in front.
+C-AF Center Priority||125|Prefers the middle of a group of targets.
+>Cross|On
+>Mid|On
+>Large|On
+>Custom 1 to 4|Off
+AF Limiter||128|Tells the camera which distances to ignore, so it hunts less.
+>AF Limiter|Off
+>Distance for On1|5.0 - 999.9m
+>Distance for On2|10.0 - 999.9m
+>Distance for On3|50.0 - 999.9m
+>Release Priority|On
+AF Scanner|On|130|Lets the lens sweep once through its range when it is lost.
+AF Focus Adjustment||131|Fine-tunes focus. The manual says you normally do not need it.
+>AF Focus Adjustment|Off
+>Fine-tuning Value|±0
+#5. Movie AF
+Movie AF Mode|C-AF|98|How focus works while filming.
+Movie C-AF Speed|±0|127|How fast focus moves in a film.
+Movie C-AF Sensitivity|±0|126|How quickly focus reacts in a film.
+#6. AF Target Settings & Operations
+AF Target Mode Settings||107|Which target sizes appear when you cycle through them.
+>All|On
+>Single|On
+>Cross|On
+>Mid|On
+>Large|On
+>Custom 1 to 4|Off
+Orientation Linked AF Target||135|Remembers a different target when you turn the camera upright.
+>AF Target Mode|Off
+>AF Target Point|Off
+AF Target Set Home||137|Your favourite target position, one press away.
+>AF Target Mode|All
+>AF Target Point|On
+AF Target Select Screen Settings||139|What the dials and arrows do while you move the target.
+>Dial|Target Mode
+>Arrow pad|Position
+AF Target Loop Settings||140|Whether the target wraps round at the edge.
+>Loop Selection|Off
+>Via All|No
+AF Targeting Pad|Off|142|Move the target by sliding a finger on the screen while you look through the viewfinder.
+#7. MF
+MF Assist||143|Help when you focus by hand.
+>Magnify|Off
+>Peaking|Off
+>Focus Indicator|Off
+Peaking Settings||145|The coloured edges that show what is sharp.
+>Peaking Color|Red
+>Highlight Intensity|Normal
+>Image Brightness Adj.|Off
+Preset MF distance|999.9m|147|A distance the lens jumps to in Preset MF.
+MF Clutch|Operative|148|Whether pulling the ring back on some lenses switches to manual focus.
+Focus Ring|Counterclockwise|149|Which way the ring turns.
+Reset Lens|Off|150|Whether the lens forgets its focus when you switch off.
+@Movie|Movie
+#1. Basic Settings/Image Quality
+Movie Custom Mode||78|C1 to C5 for filming. They are separate from your photo slots.
+>C1|OM-Cinema1
+>C2|OM-Cinema2
+>C3|Recall · Assign · Save Settings · Name
+>C4|Recall · Assign · Save Settings · Name
+>C5|Recall · Assign · Save Settings · Name
+Photo/Movie Separate Settings|Four items|285|Lets photos and films keep their own aperture, shutter, ISO and focus mode.
+Video Codec|H.264|216|H.264 plays almost anywhere.
+Movie Quality|4K 30p L-8|209|Size and frame rate of films.
+S&Q Movie Quality|4K 30p/60 L-8|209|Slow and quick motion.
+Movie Flicker Scan|Off|155|Removes bands from LED light in films.
+Movie Digital Tele-converter|Off|263|Enlarges the middle 1.4 times.
+#2. Picture Mode/WB
+Movie Picture Mode|Same as photo|220|The look used for films.
+View Assist|Off|242|Makes flat, log footage look normal while you film it.
+Movie WB|WB Auto|232|White balance for films.
+Movie All WB Compensation||238|Nudges every white balance for films.
+>A-B|0
+>G-M|0
+Movie WB Auto: Keep Warm Color|On|239|Keeps the glow of warm lamps in films.
+#3. ISO/Noise Reduction
+Movie ISO-A Upper/Default||167|How far Auto ISO may climb in films, in M.
+>Upper Limit|12800
+>Default|200
+Movie ISO-Auto|On|169|Allows Auto ISO in M for films.
+Movie Noise Filter|Standard|170|Smooths grain in films.
+#4. Image Stabilizer
+Movie Image Stabilizer|M-IS1|202|Steadies films using the sensor and a small crop.
+Movie IS Level|±0|204|How strongly films are steadied.
+#5. Sound Recording/Connection
+Sound Recording Settings||287|Microphone level and quality.
+>Built-In mic volume|±0
+>Plug-in mic volume|±0
+>Volume Limiter|On
+>Wind Noise Reduction|Off
+>Recording Rate|48kHz/16bit
+>Plug-in Power|On
+>Camera Rec. Volume|Operative
+Headphone Volume|8|289|How loud the headphones are.
+Time Code Settings||290|Clock stamps for editing with several cameras.
+>Time Code Mode|Drop Frame
+>Count Up|Rec Run
+HDMI Output||291|What is sent to an outside recorder.
+>Output Mode|Monitor
+>REC Bit|Off
+>Time Code|On
+#6. Shooting Assist
+Center Marker|Off|293|A cross in the middle while filming.
+Zebra Pattern Settings||294|Stripes over parts that are too bright.
+>Zebra Pattern Settings|Off
+>Level 1|80
+>Level 2|Off
+Red Frame during REC|On|296|A red border so you know it is recording.
+Recording Lamp|Low|297|The lamp on the front while filming.
+@▶|Playback
+#1. File
+Print order||320|Makes a list of photos for a print shop to print from the card.
+Reset All Images||322|Clears share, protect and rating marks.
+Erase All||312|Deletes everything on the card that is not protected. There is no undo.
+#2. Operations
+Playback Button Function|Protect|332|What the red button does while you look at photos.
+Playback Dial Function|Next / Zoom|333|What the dials do while you look at photos.
+Magnify Default Setting|Recently|334|How far a photo zooms in first.
+Quick Erase|Off|313|Deletes with one press and no question. Safer left Off.
+RAW+JPEG Erase|RAW+JPEG|314|Which copy goes when you delete a pair.
+RAW+JPEG Share|JPEG|316|Which copy is sent to your phone.
+#3. Displays
+Rotate pictures|On|335|Turns upright photos upright.
+Playback Info Settings|All on|336|Which information screens INFO steps through.
+Magnify Info Settings|All on|337|The same, while zoomed in.
+Index Settings|25 and Calendar|338|How many small pictures show at once.
+Rating Settings|All on|318|Which star ratings you can give.
+@⚙|Gear
+#1. Operations
+Button Settings||340|Give buttons new jobs. Practise it on the Buttons page here.
+>Photo Button Function|Fn: Exposure Comp. …
+>Movie Button Function|Fn: Exposure Comp. …
+>Movie Shutter Function|Off
+Dial Settings||353|What the two dials do in each mode, with the Fn lever at 1 and 2.
+>Photo Dial Function|P · A · S · M/B
+>Movie Dial Function|P · A · S · M
+>Loop in Menu Tab|No
+>Dial Direction|Dial 1
+Fn Lever Settings||357|What the lever round the thumb button does.
+>Photo Fn Lever Function|mode2
+>Movie Fn Lever Function|mode2
+>Fn Lever/Power Lever|Fn
+Electronic Zoom Settings||362|Zoom speed for power zoom lenses. None of yours has one.
+>Photo Elec. Zoom Speed|Normal
+>Movie Elec. Zoom Speed|Normal
+#2. Operations
+LV Close Up Mode|mode2|363|Whether the zoomed-in view stays while you focus.
+Preview Lock|Off|364|Press once or hold, for depth-of-field preview.
+Priority Set|No|387|Which answer is highlighted when the camera asks Yes or No.
+Menu Cursor Settings||384|Where the menu opens next time.
+>Page Cursor Position|Reset
+>Menu Start Position|Recently
+>Shortcut to B Mode Settings|On
+Press-and-hold Time|0.7sec|365|How long a hold counts as a hold. Most are 0.7 seconds, a few are 1.
+#3. Live View
+LV Mode|Standard|366|Standard shows your exposure and look as you shoot. S-OVF shows a plain, natural view.
+Night Vision|Off|367|Brightens the screen in the dark so you can frame.
+Frame Rate|Normal|368|High makes moving subjects smoother in the viewfinder.
+Art LV Mode|mode1|369|How art filters are shown before you shoot.
+Anti-Flicker LV|Off|370|Calms a flickering screen under indoor light.
+Selfie Assist|On|371|Mirrors the screen when you turn it to face you.
+#4. Information
+EVF Style|Style 3|372|The layout of the viewfinder.
+Info Settings|Image Only, 1, 2|374|Which screens INFO steps through. The histogram and level live here.
+Info by half-pressing shutter|On2|376|What stays on screen while you half-press.
+EVF Info Settings|Image Only, 1, 2|377|The same, for the viewfinder.
+EVF Half-press Level Gauge|On|378|Shows a level in the viewfinder on a half-press.
+Movie Info Settings|Image Only, 1|374|The same, for films.
+#5. Grid/Other Displays
+Grid Settings||379|Lines on the screen to help you keep level and compose.
+>Display Color|Preset 1
+>Displayed Grid|Off
+EVF Grid Settings||380|Lines in the viewfinder.
+>Exclusive for EVF|Off
+>Displayed Grid|Off
+Movie Grid Settings||379|Lines while filming.
+>Exclusive for Movie|Off
+>Displayed Grid|Off
+CP Button Settings|All on|381|Which modes appear when you hold CP and turn a dial. Untick what you never use.
+Multi Function Settings|All but ISO|382|Which jobs a Multi Function button cycles through.
+Histogram Settings||383|The levels that count as too bright and too dark.
+>Highlight|255
+>Shadow|0
+@🔧|Wrench
+#1. Card/Folder/File
+Card Formatting||391|Empties the card completely. Copy your photos off first.
+Assign Save Folder|Do not assign|392|Which folder new photos go into.
+File Name|Reset|393|Whether file numbers start again on a new card.
+Edit Filename||394|Change the letters at the start of file names.
+>sRGB|Factory letters
+>Adobe RGB|Factory letters
+#2. Information Record
+Lens Info Settings|Off|395|Details for old lenses that cannot talk to the camera.
+dpi Settings|350dpi|397|A print size note in the file. It does not change quality.
+Copyright Info.||398|Puts your name in every file. Think first if you share photos and want to stay private.
+>Copyright Info.|Off
+>Artist Name|empty
+>Copyright Name|empty
+#3. Monitor/Sound/Connection
+Touchscreen Settings|On|400|Turns touch on or off.
+Monitor Adjust||401|Brightness and tint of the back screen.
+>Brightness|±0
+>Color temperature|A0, G0
+EVF Adjust||402|Brightness and tint of the viewfinder.
+>Brightness|Auto
+>Color temperature|A0, G0
+Eye Sensor Settings||403|Switches to the viewfinder when you put your eye to it.
+>EVF Auto Switch|On
+>Behavior when switched|Maintain Screen
+>When Monitor is Opened|Inoperative
+Focus beep|On|404|The beep when focus locks. Off is kinder to people and birds.
+HDMI Settings||405|For showing photos on a TV.
+>Output Size|4K
+>Output Frame Rate|60p Priority
+USB Settings||406|What the camera does when you plug it in. OM Workspace needs MTP.
+>USB Mode|Select
+>Power Supply from USB|Yes
+#4. Wi-Fi/Bluetooth
+Airplane Mode|Off|424|Turns all wireless off.
+Bluetooth|Off|429|Keeps a link to your phone.
+Wireless Shutter Setting||447|For the wireless remote.
+Device Connection||426|Pairs the camera with the phone app.
+Wi-Fi Settings||428|Passwords and security for the link.
+>Power-off Standby|Off
+>Connection Security|WPA2/WPA3
+>Connection Password|
+>Reset Settings|
+#5. Battery/Sleep
+Battery Status||408|How full and how healthy the battery is.
+Movie Battery Display|min|409|Shows minutes left, or percent, while filming.
+Backlit LCD|Hold|410|When the screen dims.
+Sleep|1min|411|When the camera naps. A half-press wakes it.
+Auto Power Off|4h|412|When it switches off by itself.
+Quick Sleep Mode||413|Saves battery when you shoot with the viewfinder.
+>Quick Sleep Mode|Off
+>Backlit LCD|8sec
+>Sleep|10sec
+#6. Reset/Clock/Language/Others
+Reset/Initialize Settings||415|Puts the camera back to factory. Initialize clears everything, so write your slots down first.
+>Reset Shooting Settings|
+>Initialize All Settings|
+Clock Settings||416|Date, time and time zone. Change the zone when you travel.
+>Date and time|
+>Time Zone|
+Language||417|The menu language.
+Level Adjust||418|Re-zeroes the level gauge.
+Pixel Mapping||419|Checks the sensor for stuck dots. Wait a minute after shooting before you run it.
+Firmware Version||420|Shows which firmware the camera and lens have.
+Certification||421|Approval marks. Nothing to set.`;
+// ===== menu simulator: every page of the camera's menu with its factory value (manual p.493-530), in our own words
+const MENU=[];
+(()=>{let t,p,it;MENUTXT.split('\n').forEach(l=>{if(!l)return;const c=l[0],a=l.slice(1).split('|');
+ if(c==='@'){t={k:a[0],n:a[1],p:[]};MENU.push(t);}else if(c==='#'){p={n:l.slice(1),i:[]};t.p.push(p);}
+ else if(c==='>'){it.s.push([a[0],a[1]||'']);}else{const [n,v,pg,d]=l.split('|');it={n,v,pg,d,s:[]};p.i.push(it);}});})();
+// starting values for each slot, from the Settings tab: item or "item>line"
+const MINE_ALL={'Image Quality':'LF+RAW','Noise Filter':'Low'};
+const MINE={
+ landscape:{'ISO-A Upper/Default>Upper Limit':'3200'},
+ bif:{'ISO-A Upper/Default>Upper Limit':'3200','AF Mode':'C-AF','Subject Detection':'Birds','AF Limiter>AF Limiter':'On','Drive/Self-timer':'ProCap'},
+ street:{'ISO-A Upper/Default>Upper Limit':'6400','Subject Detection':'Human','Flicker Scan':'On for LED signs','Silent Settings>AF Illuminator':'Not Allow'},
+ macro:{'ISO-A Upper/Default>Upper Limit':'3200','ISO-A Lowest S/S':'1/250','MF Assist>Peaking':'On','Drive/Self-timer':'2 sec','Focus Stacking>Set number of shots':'10','Focus Stacking>Set focus differential':'3'},
+ astro:{'Drive/Self-timer':'2 sec','Image Stabilizer':'Off if clamped'}};
+const mineOf=k=>MINE[genre][k]||MINE_ALL[k];
+let MY=[];try{MY=JSON.parse(localStorage.getItem('om3my')||'[]')}catch(e){}
+let mt=0,mp=0,mi=0,msub=-1,msi=0,mask=null,mhit='';
+const MALL=()=>[...MENU,{k:'My',n:'My Menu',p:[{n:'My Menu',i:MY.map(n=>mFind(n)).filter(Boolean).map(x=>x.it)}]}];
+function mFind(n){for(let a=0;a<MENU.length;a++)for(let b=0;b<MENU[a].p.length;b++){const c=MENU[a].p[b].i.findIndex(x=>x.n===n);if(c>=0)return{a,b,c,it:MENU[a].p[b].i[c]};}return null;}
+function mGo(n,line){const f=mFind(n);if(!f)return;mt=f.a;mp=f.b;mi=f.c;msub=line!=null?f.c:-1;msi=line||0;renderMenu();}
 function renderMenu(){
- const g=GENRES.find(x=>x.k===genre);$('#mGenre').textContent=g.n;
- $('#mtabs').innerHTML=MTABS.map((t,i)=>`<button class="${i===mt?'on':''}" data-i="${i}">${t[1]}</button>`).join('');
- const {rows,pages}=menuData();mp=Math.min(mp,pages.length-1);
- $('#mpages').innerHTML=pages.map((p,i)=>`<div class="${i===mp?'on':''}" data-i="${i}">${esc(p.replace(/^\d+\.\s*/,''))}</div>`).join('');
- const items=rows.filter(r=>r.section===pages[mp]);const seen=new Set();const list=[];
- items.forEach(r=>{if(!seen.has(r.func)){seen.add(r.func);list.push(r.func)}});
- mi=Math.min(mi,list.length-1);
- $('#mitems').innerHTML=list.map((f,i)=>{const rs=items.filter(r=>r.func===f);const v=rs.length===1?(rs[0][genre]||rs[0].general||rs[0].default||''):'›';const diff=rs.some(r=>{const x=r[genre]||r.general;return x&&x!==r.default});return `<div class="${i===mi&&mfocus==='item'?'on':''}" data-i="${i}"><b>${esc(f)}</b><span style="${diff?'color:var(--dial)':''}">${esc(v)}</span></div>`}).join('');
- const f=list[mi];const rs=items.filter(r=>r.func===f);
- let foot='';
- if(mfocus==='item'&&rs.length){const sub=rs.length>1?rs.map(r=>`${esc(r.sub)}: <b>${esc(r[genre]||r.general||r.default||'—')}</b>`).join(' · '):'';const c=rs.find(r=>r.comment);foot=`${sub}${sub&&c?'<br>':''}${c?esc(c.comment):''}${MANUAL[rs[0].func+'|'+rs[0].sub]?` <span class="mpg">p.${MANUAL[rs[0].func+'|'+rs[0].sub]}</span>`:''}`;}
- else foot=`${MTABS[mt][0]} › ${pages[mp]}`;
- $('#mfoot').innerHTML=foot||'&nbsp;';
-}
-$('#mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mt=+b.dataset.i;mp=0;mi=0;mfocus='page';renderMenu();}});
-$('#mpages').addEventListener('click',e=>{const d=e.target.closest('div[data-i]');if(d){mp=+d.dataset.i;mi=0;mfocus='item';renderMenu();}});
-$('#mitems').addEventListener('click',e=>{const d=e.target.closest('div[data-i]');if(d){mi=+d.dataset.i;mfocus='item';renderMenu();}});
-document.querySelectorAll('.dpad button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const {pages}=menuData();
- if(k==='menu'){mfocus='page';mi=0;}
- else if(mfocus==='page'){if(k==='left')mt=(mt+MTABS.length-1)%MTABS.length,mp=0;else if(k==='right')mt=(mt+1)%MTABS.length,mp=0;else if(k==='up')mp=Math.max(0,mp-1);else if(k==='down')mp=Math.min(pages.length-1,mp+1);else if(k==='ok')mfocus='item',mi=0;}
- else{const n=$('#mitems').children.length;if(k==='up')mi=Math.max(0,mi-1);else if(k==='down')mi=Math.min(n-1,mi+1);else if(k==='left')mfocus='page';else if(k==='right'||k==='ok'){}}
- renderMenu();});
+ $('#mGenre').textContent=GENRES.find(g=>g.k===genre).c+' '+GENRES.find(g=>g.k===genre).n;
+ const T=MALL();mt=Math.min(mt,T.length-1);const tab=T[mt];mp=Math.min(mp,tab.p.length-1);const pg=tab.p[mp];mi=Math.max(0,Math.min(mi,pg.i.length-1));const it=pg.i[mi];if(msub>=0&&(!it||!it.s.length))msub=-1;
+ const val=(k,v)=>{const m=mineOf(k);return m&&m!==v?`<span class="mine">${esc(m)}</span>`:`<span>${esc(v)}</span>`;};
+ const rows=msub>=0?it.s.map(([n,v],i)=>`<button data-i="${i}" class="${i===msi?'on':''}"><span>${esc(n)}</span>${val(it.n+'>'+n,v)}</button>`)
+  :pg.i.map((x,i)=>`<button data-i="${i}" class="${i===mi?'on':''}"><span>${esc(x.n)}</span>${x.s.length?`<span>${x.s.some(s=>{const m=mineOf(x.n+'>'+s[0]);return m&&m!==s[1]})?'<i class="mdot"></i>':''}›</span>`:val(x.n,x.v)}</button>`);
+ $('#msim').innerHTML=`<div class="mtop" role="tablist">${T.map((t,i)=>`<button role="tab" aria-selected="${i===mt}" aria-label="${esc(t.n)}" data-t="${i}" class="${i===mt?'on':''}">${t.k==='Movie'?'<svg viewBox="0 0 24 24"><rect x="2" y="7" width="13" height="10" rx="2" fill="currentColor"/><path d="M16 11l6-4v10l-6-4z" fill="currentColor"/></svg>':t.k==='🔧'?'<svg viewBox="0 0 24 24"><path d="M21 6.5a5 5 0 0 1-6.6 4.7L7 18.6A2.2 2.2 0 0 1 3.900 15.500l7.400-7.400A5 5 0 0 1 17.500 3l-3 3 .6 2.900 2.900.6z" fill="currentColor"/></svg>':t.k==='⚙'?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.500" fill="none" stroke="currentColor" stroke-width="3.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.700 2.700M16.300 16.300L19 19M19 5l-2.700 2.700M7.700 16.300L5 19" stroke="currentColor" stroke-width="2.600"/></svg>':t.k==='▶'?'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.500v7l6-3.500z" fill="currentColor"/></svg>':esc(t.k)}</button>`).join('')}</div>
+ <div class="mttl"><button data-pg="-1" aria-label="Previous page" ${msub>=0?'hidden':''}>‹</button><b>${esc(msub>=0?it.n:pg.n)}</b><button data-pg="1" aria-label="Next page" ${msub>=0?'hidden':''}>›</button></div>
+ <div class="mpips">${msub>=0?'':tab.p.map((_,i)=>`<i class="${i===mp?'on':''}"></i>`).join('')}</div>
+ <div class="mrows">${rows.join('')||'<p>Empty, as it is on a new camera. Find a setting you use often and press the red button to keep it here.</p>'}</div>
+ <div class="mfoot2"><button data-k="menu">MENU <span>${msub>=0?'Back':''}</span></button><button data-k="rec" class="${it&&MY.includes(it.n)?'on':''}" ${it?'':'disabled'}><i></i>${it&&MY.includes(it.n)?'In My Menu':'My Menu'}</button><button data-k="ok">OK</button></div>`;
+ let d='';
+ if(it){const k=msub>=0?it.n+'>'+it.s[msi][0]:it.n,f=msub>=0?it.s[msi][1]:it.v,m=mineOf(k);const his=DATA.find(r=>r.func===it.n);const hv=his&&(his[genre]||his.general);
+  d=`<h3>${esc(msub>=0?it.s[msi][0]:it.n)}</h3><p>${esc(it.d)}</p><div class="mvals">${f?`<span>Factory <b>${esc(f)}</b></span>`:''}${m&&m!==f?`<span class="mine">Yours <b>${esc(m)}</b></span>`:''}${hv?`<span>McAughtry <b>${esc(hv)}</b></span>`:''}<span>Manual <b>p.${it.pg}</b></span></div><p class="mpath">MENU › ${esc(mt===MENU.length?'My Menu':tab.n)} › ${esc(pg.n)} › ${esc(it.n)}</p>`;}
+ $('#mfoot').innerHTML=d;
+ $('#mask').innerHTML=mask?`<b>Find: ${esc(mask.n)}</b><span>${mhit||esc(mask.d)}</span>`:mhit;$('#mask').hidden=!mask&&!mhit;$('#mPlay').textContent=mask?'Show me':mhit?'Another one':'Test me: find a setting';
+ const on=$('#msim .mrows .on'),box=$('#msim .mrows');if(on&&(on.offsetTop<box.scrollTop||on.offsetTop+on.offsetHeight>box.scrollTop+box.clientHeight))box.scrollTop=on.offsetTop-60;}
+function mCheck(){if(!mask||mt===MENU.length)return;const it=MENU[mt].p[mp].i[mi];if(it&&it.n===mask.n){const n=mask.steps;mask=null;mhit=`<b>Found it.</b><span>${n<=8?'That was quick.':'You will get there faster next time.'} ${n} press${n===1?'':'es'}.</span>`;}}
+function mKey(k){if(mask)mask.steps++;const T=MALL(),tab=T[mt],pg=tab.p[mp],it=pg.i[mi];
+ if(k==='menu'){if(msub>=0)msub=-1;}
+ else if(k==='rec'){if(it){MY=MY.includes(it.n)?MY.filter(x=>x!==it.n):[...MY,it.n].slice(0,35);try{localStorage.setItem('om3my',JSON.stringify(MY))}catch(e){}if(mt===MENU.length)msub=-1;}}
+ else if(msub>=0){const n=it.s.length;if(k==='up')msi=(msi+n-1)%n;else if(k==='down')msi=(msi+1)%n;else if(k==='left')msub=-1;}
+ else if(k==='up')mi=Math.max(0,mi-1);else if(k==='down')mi=Math.min(pg.i.length-1,mi+1);
+ else if(k==='left'||k==='right'){const s=k==='right'?1:-1;mp+=s;mi=0;if(mp<0){mt=(mt+T.length-1)%T.length;mp=T[mt].p.length-1;}else if(mp>=tab.p.length){mt=(mt+1)%T.length;mp=0;}}
+ else if(k==='tab+'||k==='tab-'){mt=(mt+(k==='tab+'?1:T.length-1))%T.length;mp=0;mi=0;}
+ else if(k==='ok'&&it){mCheck();if(it.s.length&&mask===null){msub=mi;msi=0;}else if(it.s.length){msub=mi;msi=0;}}
+ renderMenu();}
+$('#msim').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.k)return mKey(D.k);if(D.pg)return mKey(D.pg==='1'?'right':'left');
+ if(mask)mask.steps++;
+ if(D.t!=null){mt=+D.t;mp=0;mi=0;msub=-1;renderMenu();}
+ else if(D.i!=null){if(msub>=0){msi=+D.i;renderMenu();}else{const same=mi===+D.i;mi=+D.i;if(mask){mCheck();renderMenu();}else if(same)mKey('ok');else renderMenu();}}});
+document.querySelectorAll('#menu .dpad button').forEach(b=>b.onclick=()=>mKey(b.dataset.k));
+$('#mPlay').onclick=()=>{if(mask){const n=mask.n;mask=null;mhit='<b>Here it is.</b><span>Look at the path below, then try another.</span>';mGo(n);return;}
+ mhit='';const all=MENU.filter(t=>['1','2','AF','⚙'].includes(t.k)).flatMap(t=>t.p.flatMap(p=>p.i));const it=all[Math.floor(Math.random()*all.length)];mask={n:it.n,d:it.d,steps:0};mt=0;mp=0;mi=0;msub=-1;renderMenu();};
+$('#mFind').oninput=e=>{const q=e.target.value.trim().toLowerCase();const o=$('#mRes');if(q.length<2){o.innerHTML='';return;}const hits=[];MENU.forEach(t=>t.p.forEach(p=>p.i.forEach(x=>{const li=x.s.findIndex(s=>s[0].toLowerCase().includes(q));const s=x.n.toLowerCase().startsWith(q)?0:x.n.toLowerCase().includes(q)?1:li>=0?2:x.d.toLowerCase().includes(q)?3:9;if(s<9)hits.push([s,x,t,s===2?li:null]);})));
+ hits.sort((a,b)=>a[0]-b[0]);o.innerHTML=hits.slice(0,6).map(([,x,t,li])=>`<button data-n="${esc(x.n)}" ${li!=null?`data-l="${li}"`:''}><b>${esc(x.n)}${li!=null?' › '+esc(x.s[li][0]):''}</b><span>${esc(t.n)}</span></button>`).join('')||'<p class="muted" style="font-size:13px;margin:6px 0">Nothing found. Try a shorter word.</p>';};
+$('#mRes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mask=null;mhit='';mGo(b.dataset.n,b.dataset.l!=null?+b.dataset.l:null);$('#mRes').innerHTML='';$('#mFind').value='';};
 const _r3=render;render=function(){_r3();renderMenu();renderPocket();};
 
 // ===== drills
@@ -1112,6 +1652,8 @@ const THANKS=[
  ['David McAughtry','mcaughtry.photo','https://mcaughtry.photo/giant-om-3-settings-spreadsheet/','His OM-3 settings spreadsheet, which the McAughtry tab reads when you import your own copy. Studying it is where this app began.'],
  ['Ian Will','om-recipes.com','https://om-recipes.com','The OM-3 recipe community and the guides on loading looks from a JPEG and through OM Workspace. Many of the looks here were found there.'],
  ['androidfanman','Caduceus for OM-3','https://github.com/androidfanman/caduceus-om3','Open-source film simulations for the OM-3, and the inspiration for per-look white balance. See lesson 12.'],
+ ['danielbuechele','Flickr','https://www.flickr.com/photos/danielbuechele/6061409035/','The temple photo in Looks, used under CC BY 2.0 (resized, and recoloured by each look).'],
+ ['Rachel Michetti, Stefan van der Walt and SpaceX','scikit-image','https://scikit-image.org/docs/stable/api/skimage.data.html','The coffee, cat and rocket photos in Looks, which they gave away for anyone to use.'],
  ['Ali O\'Keefe','OMTC on Substack','https://omtc.substack.com/p/5-jpeg-recipes-for-the-om-system','OMTC Warm, Cool, Soft, Chrome and Mono.'],
  ['Jerred Z','Megapixel Road','https://www.megapixelroad.com/p/eternal-sun-om-3-jpeg-recipe','Eternal Sunshine, High Noon, Black Glass, Silver and Dust, Static.'],
  ['James Bloomer','Studio Architecture','https://studioarchitecturecom.wordpress.com/2026/04/25/om-3-x-monochrome-film-emulation-profile/','X-Monochrome and Kodachrome 64.'],
@@ -1132,7 +1674,7 @@ renderThanks();
 (function(){const st=$('#sheetState');if(st)st.textContent=DATA.length?`Imported on this device: ${DATA.length} settings.`:'Not imported on this device yet. The explorer and the menu simulator stay empty until you do. Everything else in the app works without it.';
  const f=$('#sheetFile');if(f)f.onchange=()=>{const file=f.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);if(!j||j.format!=='om3-sheet-v1'||!Array.isArray(j.rows)||!j.rows.length||!('func' in j.rows[0]))throw 0;localStorage.setItem('om3sheet',JSON.stringify(j));location.reload();}catch(e){alert('That file is not an OM-3 settings file this app can read.');}};rd.readAsText(file);};
  const c=$('#sheetClear');if(c)c.onclick=()=>{if(!confirm('Remove the imported settings from this device?'))return;try{localStorage.removeItem('om3sheet')}catch(e){}location.reload();};})();
-const BK_KEYS=['om3fav','om3plan','om3drill','om3course','om3sim','om3genre','om3theme','om3loaded','om3wbset','om3camname','om3mode','om3sheet','om3btns'];
+const BK_KEYS=['om3fav','om3plan','om3drill','om3course','om3sim','om3genre','om3theme','om3loaded','om3wbset','om3camname','om3mode','om3sheet','om3btns','om3my'];
 function bkCollect(){const o={_app:'om3-field-guide',_v:1,_date:new Date().toISOString()};BK_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)o[k]=v}catch(e){}});return JSON.stringify(o);}
 $('#bkExport').onclick=()=>{$('#bkText').value=bkCollect();$('#bkText').select();$('#bkMsg').textContent='Select all, copy, paste into Notes.';};
 $('#bkDownload').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkCollect()],{type:'application/json'}));a.download='om3-field-guide-backup.json';a.click();$('#bkMsg').textContent='Downloaded.';}catch(e){$('#bkMsg').textContent='Download not available here — use the text instead.';}};
@@ -1145,15 +1687,7 @@ const _rs=renderSlots;renderSlots=function(){_rs();keyable('.mini.add');};
 
 // ===== dial-in walkthrough: one setting per screen, laid out like the camera's colour ring
 let DI=null;
-function diWheel(r,cur){
- const cx=110,cy=110,R=78;let s=`<svg viewBox="-16 -16 252 252" class="diwheel" role="img" aria-label="Colour ring, ${cur>=0?CLOCKNAME[cur]+' selected':'all colours'}">`;
- s+=`<circle cx="${cx}" cy="${cy}" r="${R+22}" fill="none" stroke="var(--line)"/>`;
- for(let i=0;i<12;i++){const a=(i*30-90)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);const v=r.c[i];const on=i===cur;
-  s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?19:15}" fill="hsl(${HUES[i]} 80% 52%)" stroke="${on?'var(--ink)':'var(--panel)'}" stroke-width="${on?4:2}"/>`;
-  s+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="${on?13:11}" font-weight="700" fill="#111">${v>0?'+':''}${v}</text>`;
-  const lx=cx+(R+31)*Math.cos(a),ly=cy+(R+31)*Math.sin(a);s+=`<text x="${lx.toFixed(1)}" y="${(ly+3).toFixed(1)}" text-anchor="middle" font-size="9" fill="var(--ink2)">${i===0?12:i}</text>`;}
- if(cur>=0)s+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">${CLOCKNAME[cur]}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--dial)">${r.c[cur]>0?'+':''}${r.c[cur]}</text>`;
- return s+'</svg>';}
+function diWheel(r,cur){return `<div class="diwheel2">${cur>=0?`<div class="lkcap">Color <i style="background:hsl(${HUES[cur]} 88% 52%)"></i></div>`:''}${wheelSVG(r,{big:1,sel:cur,nums:1})}${cur>=0?`<div class="lkcap">Vivid ${r.c[cur]>0?'+':''}${r.c[cur]}</div>`:''}</div>`;}
 function diSteps(r,ctx){
  const f=v=>v==null?'—':(v>0?'+':'')+v;const P=ctx.p?`${r.type==='color'?'COLOR':'MONO'} ${ctx.p}`:r.base;const S=[];
  S.push({t:'Get to the right screen',h:`${r.src&&r.src.includes('om-recipes')?'<p class="muted" style="font-size:13px">From om-recipes.com: you can skip the dialling. Download its <b>Recipe image (.jpg)</b> and load it with OM Workspace — see the om-recipes guide linked in Looks. Then come back for the white balance step, which that route does not copy.</p>':''}<ol class="steps">${ctx.slot?`<li>Turn the <b>mode dial to ${ctx.slot===PASM?'A (or P, S, M)':esc(ctx.slot)}</b>.</li>`:''}<li>Turn the <b>Creative Dial to ${r.type==='color'?'COLOR':'MONO'}</b>.</li><li>Turn the <b>rear dial to ${esc(P)}</b>.</li><li>If it shows a <b>*</b>, press and hold <b>OK</b> to reset it. Only COLOR 1 resets to all zeros; COLOR 2, 3 and 4 reset to their own factory values, so set every number on the next screens, zeros included.</li><li>Press <b>▼</b> to highlight <b>${r.type==='color'?'Color Vivid':'Color Filter'}</b>.${r.type==='color'?' If it says <b>Color All</b>, press <b>INFO</b> once so you change one colour at a time.':''}</li></ol>`});
@@ -1179,15 +1713,13 @@ $('#diPrev').onclick=()=>{if(DI.i>0){DI.i--;diRender();}};
 $('#diNext').onclick=()=>{if(DI.i<DI.S.length-1){DI.i++;diRender();}else{try{localStorage.removeItem('om3di:'+DI.r.n+'|'+DI.r.a+'|'+(DI.ctx.slot||''))}catch(e){}$('#dialin').classList.remove('on');}};
 $('#diClose').onclick=()=>$('#dialin').classList.remove('on');
 document.addEventListener('keydown',e=>{if(!$('#dialin').classList.contains('on'))return;if(e.key==='ArrowRight')$('#diNext').click();else if(e.key==='ArrowLeft')$('#diPrev').click();else if(e.key==='Escape')$('#diClose').click();});
-// buttons on recipe cards
-$('#rgrid').addEventListener('click',e=>{const b=e.target.closest('.dialbtn');if(b){e.stopPropagation();diOpen(+b.dataset.k);}},true);
 // buttons under the slot checklist
 const _pb=$('#planBtn').onclick;$('#planBtn').onclick=()=>{_pb();const items=[];plan.forEach((s,si)=>['color','mono'].forEach(t=>[...s[t]].sort((a,b)=>a.p-b.p).forEach(it=>{const k=RECIPES.findIndex(x=>x.n===it.n&&x.type===t&&(!it.a||x.a===it.a));if(k>=0)items.push({k,slot:slotName(si),p:it.p,wb:it.wb,t})})));
  if(!items.length)return;window._diItems=items;
  $('#planOut').insertAdjacentHTML('afterbegin',`<h3 style="margin-top:0">Dial in with the camera in hand</h3><p class="muted" style="font-size:13px">One setting per screen, in the order the camera shows them. It remembers where you got to.</p><div class="dilist">${items.map((x,j)=>`<button class="btn" data-j="${j}">${x.slot} · ${x.t==='color'?'COLOR':'MONO'} ${x.p} · ${esc(RECIPES[x.k].n)}</button>`).join('')}</div><h3>Or the whole checklist</h3>`);
  $('#planOut').querySelectorAll('.dilist button').forEach(b=>b.onclick=()=>{const x=window._diItems[+b.dataset.j];diOpen(x.k,{slot:x.slot,p:x.p,wb:x.wb});});};
 
-renderGloss();renderSlots();render();renderCompare();
+renderGloss();renderSlots();render();openLook(Math.max(0,RECIPES.findIndex(r=>r.n==='Fuji Classic Chrome')));
 
 const MODES={field:['planner','workflow','guide','lenses','focus','nd'],learn:['overview','buttons','sims','settings','course','sim','menu','drills','learn','thanks']};
 let uiMode=(()=>{try{const m=localStorage.getItem('om3mode');if(m)return m;return localStorage.getItem('om3wbset')||localStorage.getItem('om3plan')?'field':'learn'}catch(e){return 'learn'}})();
@@ -1236,7 +1768,7 @@ $('#bIdea').onclick=()=>{if(!confirm('Replace this slot\'s layout in the app wit
 $('#bAll').onclick=()=>{const c=GENRES.find(x=>x.k===genre).c;if(!confirm(`Copy ${c}'s layout to all five slots in the app?`))return;GENRES.forEach(x=>{BTN[x.k]={...BTN[genre]}});bChanged();};
 $('#bFact').onclick=()=>{if(!confirm('Put this slot back to how the camera comes?'))return;BTN[genre]={...FACT};bOpen=false;bChanged();};
 const _rBtn=render;render=function(){bOpen=false;_rBtn();renderBtnFn();};renderBtnFn();
-const APP_V='7.35';
+const APP_V='7.36';
 async function selfUpdate(manual){
  try{if('serviceWorker' in navigator){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();}}catch(e){}
  try{for(const k of await caches.keys())await caches.delete(k);}catch(e){}
