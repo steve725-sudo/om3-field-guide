@@ -137,6 +137,80 @@ const BUTTONS={
  lever:{n:'Fn lever',all:'Swap between two focus setups',why:'Each position remembers its own focus mode, target size and target place. Try 1 for still subjects and 2 for moving ones. It works the same in every slot.'},
 };
 
+// ---- your own button layout, one per slot. Jobs are the ones the stock camera offers (manual p.339-349), in our own words
+// [short label, full name, what it does, group, only on these buttons]
+const JOBS={
+ ev:['± EV','Exposure compensation','Hold it and turn a dial: brighter or darker.','Exposure'],
+ iso:['ISO','ISO','Hold it and turn a dial to change ISO.','Exposure'],
+ wb:['WB','White balance','Hold it and turn a dial to change the white balance. Handy when you switch looks.','Exposure'],
+ owb:['1-touch WB','One-touch white balance','Measures the white balance from a piece of white paper.','Exposure'],
+ ael:['AEL','Exposure lock','Press to keep the brightness fixed, press again to let go.','Exposure'],
+ flick:['Flicker','Flicker Scan','Helps you find a shutter speed without dark bands under LED lights and screens.','Exposure'],
+ hdr:['HDR','HDR','Turns HDR on and off. Hold and turn a dial to choose the strength.','Modes'],
+ cp:['CP','Computational modes','Brings back the last mode you used. Hold and turn a dial to choose another.','Modes'],
+ hires:['High Res','High Res Shot','Turns High Res on and off. Hold and turn a dial for tripod or handheld.','Modes'],
+ lnd:['Live ND','Live ND','Turns Live ND on and off. Hold and turn a dial for the strength. S and M only.','Modes'],
+ lgnd:['Live GND','Live GND','Turns the sky filter on. Press again to go between moving the line and shooting.','Modes'],
+ stack:['Stacking','Focus Stacking','Turns Focus Stacking on and off. Hold it for the options.','Modes'],
+ fbkt:['Focus BKT','Focus bracketing','Turns Focus BKT on and off. Hold it for the options.','Modes'],
+ multi:['Multi Exp','Multiple Exposure','Lays two frames over each other.','Modes'],
+ aebkt:['AE BKT','Exposure bracketing','Takes a set of brighter and darker frames.','Modes'],
+ wbbkt:['WB BKT','White balance bracketing','Saves one shot with several white balances.','Modes'],
+ flbkt:['FL BKT','Flash bracketing','Takes a set with different flash strengths.','Modes'],
+ isobkt:['ISO BKT','ISO bracketing','Saves one shot at several ISO values.','Modes'],
+ artbkt:['ART BKT','Art filter bracketing','Saves one shot with several art filters.','Modes'],
+ afon:['AF-ON','Focus with your thumb','Focuses for as long as you hold it.','Focus'],
+ target:['Target','Focus target','Choose the size of the focus target with a dial and its place with the arrows.','Focus'],
+ home:['Home','Focus target home','Jumps back to the target size and place you saved.','Focus'],
+ mf:['AF/MF','Swap auto and manual focus','Press for manual focus, press again to go back.','Focus'],
+ premf:['Preset MF','Preset manual focus','Jumps to a focus distance you stored.','Focus'],
+ sdet:['Detect','Subject Detection','Turns detection on and off. Hold and turn a dial to choose people, birds and so on.','Focus'],
+ ssel:['Pick subject','Subject Selection','Locks on to one subject. Hold and turn a dial to choose which, or which eye.','Focus'],
+ limit:['AF Limit','AF Limiter','Turns the distance limiter on and off. Hold and turn a dial for your three ranges.','Focus'],
+ peak:['Peaking','Peaking','Draws a coloured line on sharp edges. Good with manual focus.','Focus'],
+ mag:['Magnify','Magnify','Press for a frame, press again to zoom in and check focus.','Focus'],
+ ring:['Ring lock','Focus ring lock','Stops the focus ring moving by accident.','Focus'],
+ prev:['Preview','Aperture preview','Shows how much will be sharp, while you hold it.','View'],
+ view:['Screen','Swap viewfinder and screen','Hold it for the automatic swap options.','View'],
+ night:['Night LV','Night Vision','Brightens the screen in the dark. The photo does not change.','View'],
+ sovf:['S-OVF','Natural-looking viewfinder','Shows the scene more like an optical viewfinder, without your look or exposure.','View'],
+ level:['Level','Level gauge','Shows the level in the viewfinder bar. Needs EVF Style 1 or 2.','View'],
+ tele:['2x','Digital teleconverter','Zooms in 2x, and out again.','View'],
+ mfn:['Multi Fn','Multi Function','Several jobs on one button: tone curve, ISO, white balance, magnify, aspect, peaking. Hold and turn a dial to choose.','Other'],
+ is:['IS','Image Stabilizer','Turns the stabiliser off and on. Useful when you put the camera on something solid.','Other'],
+ raw:['RAW','Add a RAW file','If you shoot JPEG only, switches to RAW+JPEG.','Other'],
+ test:['Test','Test picture','Hold it while you shoot: you see the picture but it is not saved.','Other'],
+ key:['Keystone','Keystone compensation','Straightens leaning buildings.','Other'],
+ fish:['Fisheye','Fisheye correction','For fisheye lenses.','Other'],
+ lens:['Lens info','Lens info','Recalls data you saved for older lenses.','Other'],
+ c1:['C1','Recall C1','Jumps to C1, press again to come back.','Other'],c2:['C2','Recall C2','Jumps to C2, press again to come back.','Other'],c3:['C3','Recall C3','Jumps to C3, press again to come back.','Other'],c4:['C4','Recall C4','Jumps to C4, press again to come back.','Other'],c5:['C5','Recall C5','Jumps to C5, press again to come back.','Other'],
+ rec:['Movie','Start or stop a movie','Starts and stops filming.','Other'],
+ drive:['Drive','Drive','Single, burst, self-timer and Pro Capture.','Arrow keys only',['right','down']],
+ flash:['Flash','Flash Mode','Flash options.','Arrow keys only',['right','down']],
+ ezoom:['E-zoom','Electronic zoom','For power zoom lenses. None of yours is one.','Arrow keys only',['right','down']],
+ tlock:['Touch lock','Touch lock','Hold to lock the touch screen, hold again to unlock.','Arrow keys only',['right','down']],
+ afstop:['AF Stop','AF Stop','Pauses focusing while you hold it.','Lens button only',['lfn']],
+ off:['Off','Off','The button does nothing.','Other'],
+};
+const PADJOBS={target:['Target','Move the focus target','Any arrow moves the focus target.'],direct:['▲◀▶▼','Direct Function','Each arrow gets its own job: ▲ exposure compensation, ◀ focus target, and you choose ▶ and ▼.']};
+const BTNROWS=[['fn','Fn'],['rec','◉'],['lv','|O|'],['cp','CP'],['afon','AF-ON'],['pad','✥'],['right','▶'],['down','▼'],['lfn','L-Fn']];
+const BTNNAME={fn:'Fn',rec:'Rec (red dot)',lv:'|O|',cp:'CP',afon:'AF-ON',pad:'arrow pad',right:'▶',down:'▼',lfn:'lens button'};
+const FACT={fn:'ev',rec:'rec',lv:'view',cp:'cp',afon:'afon',pad:'target',right:'mf',down:'wb',lfn:'afstop'};
+// a starting layout: nearly the same everywhere, so your hands learn one thing
+const IDEA={landscape:{rec:'mag'},bif:{rec:'sdet'},street:{rec:'sdet'},macro:{rec:'mag'},astro:{rec:'mag'}};
+const ideaFor=g=>({...FACT,fn:'iso',pad:'direct',right:'drive',down:'wb',...IDEA[g]});
+const jobOf=(k,id)=>k==='pad'?PADJOBS[id]:JOBS[id];
+let BTN={};try{BTN=JSON.parse(localStorage.getItem('om3btns')||'{}')||{}}catch(e){}
+GENRES.forEach(g=>{const s=BTN[g.k]||{},o={};Object.keys(FACT).forEach(k=>{const j=jobOf(k,s[k]);o[k]=j&&(!j[4]||j[4].includes(k))?s[k]:FACT[k]});BTN[g.k]=o;});
+const saveBtn=()=>{try{localStorage.setItem('om3btns',JSON.stringify(BTN))}catch(e){}};
+const btnUsed=(k,g)=>!/right|down/.test(k)||BTN[g].pad==='direct';
+const btnChanged=(k,g)=>btnUsed(k,g)&&(BTN[g][k]!==FACT[k]||/right|down/.test(k));
+// what a button on the map does for you in this slot
+function myJob(k,g){const b=BUTTONS[k];
+ if(k==='pad'&&BTN[g].pad==='direct')return ['▲ exposure · ◀ focus target · ▶ '+JOBS[BTN[g].right][1].toLowerCase()+' · ▼ '+JOBS[BTN[g].down][1].toLowerCase(),'Your layout: Direct Function, so each arrow has its own job.'];
+ if(FACT[k]&&BTN[g][k]!==FACT[k]){const j=jobOf(k,BTN[g][k]);return [j[1],'Your layout. '+j[2]];}
+ return [b.all,typeof b.why==='string'?b.why:b.why[g]];}
+
 const WORKFLOWS={
  landscape:[
   ["Standard landscape", ["Dial to C1. Lens: 9mm or 12-40mm", "ISO 200, f/5.6–8. Use f/8–11 when something close and the horizon both matter", "Put a small AF target about a third of the way into the scene and half-press", "Raise or lower exposure compensation until the sky just keeps its detail", "Handheld is fine down to about 1/4 s if you brace. Slower than that, rest the camera on something solid"]],
@@ -207,10 +281,7 @@ let render=function(){
  ['#bGenre','#dGenre'].forEach(s=>$(s).textContent=g.n);
  $('#genreIntro').innerHTML=`<div style="font-size:20px;font-weight:600;letter-spacing:-.01em;margin-bottom:6px">${g.c} <span style="color:var(--dial)">·</span> ${g.n}</div><p>${esc(g.intro)}</p><dl class="kv"><dt>Mode</dt><dd>${g.mode}</dd><dt>ISO</dt><dd>${esc(g.iso)}</dd><dt>Start at</dt><dd>${esc(g.start)}</dd><dt>Focus</dt><dd>${esc(g.focus)}</dd><dt>Rear dial</dt><dd>${esc(DNAME[DIALS[g.mode].rear])}</dd><dt>Front dial</dt><dd>${esc(DNAME[DIALS[g.mode].front])}</dd></dl><ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px">${g.key.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`;
  // buttons
- const lab=(b)=>b.all||b[genre];
- const why=(b)=>typeof b.why==='string'?b.why:b.why[genre];
-
- $('#btnlist').innerHTML=Object.values(BUTTONS).map(b=>`<li><b>${esc(b.n)}</b><div>${esc(lab(b))}<span class="why">${esc(why(b))}</span></div></li>`).join('');
+ $('#btnlist').innerHTML=Object.entries(BUTTONS).map(([k,b])=>{const [l,w]=myJob(k,genre);return `<li><b>${esc(b.n)}</b><div>${esc(l)}<span class="why">${esc(w)}</span></div></li>`}).join('');
  // workflows
  $('#wf').innerHTML=WORKFLOWS[genre].map(([t,steps],i)=>`<details ${i===0?'open':''}><summary>${esc(t)}</summary><div class="body"><ol>${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div></details>`).join('');
  renderRows();
@@ -683,7 +754,8 @@ const SHUF=a=>a.slice().sort(()=>Math.random()-.5);
 function buildCards(){
  const cards=[];const G=k=>GENRES.find(x=>x.k===k);
  const jobs=[...new Set(Object.values(BUTTONS).map(b=>b.all))];
- Object.entries(BUTTONS).forEach(([k,b])=>cards.push({id:`btn-${k}`,t:'buttons',ctx:'As the camera comes',q:`What does ${b.n==='OK'?'OK do while shooting':'the '+b.n+(/pad|lever/.test(b.n)?'':' button')+' do'}?`,a:b.all,w:SHUF(jobs.filter(x=>x!==b.all)),why:typeof b.why==='string'?b.why:'Hold it and turn a dial to pick High Res, Live ND, Live GND, Focus Stacking, HDR or Multiple Exposure.'}));
+ GENRES.forEach(g=>Object.keys(FACT).filter(k=>btnUsed(k,g.k)&&BTN[g.k][k]!==FACT[k]).forEach(k=>{const id=BTN[g.k][k],a=jobOf(k,id)[1];cards.push({id:`my-${g.k}-${k}-${id}`,t:'buttons',ctx:`${g.c} ${g.n} · your layout`,q:`What does ${/^[a-zA-Z|]/.test(BTNNAME[k])&&k!=='fn'&&k!=='cp'&&k!=='lv'&&k!=='afon'?'the ':''}${BTNNAME[k]} do?`,a,w:SHUF(k==='pad'?['Move the focus target','Swap between two focus setups','Exposure lock']:['ISO','Drive','Magnify','White balance','Subject Detection','Exposure compensation','Peaking'].filter(x=>x!==a)),why:jobOf(k,id)[2]});}));
+ Object.entries(BUTTONS).filter(([k])=>!FACT[k]||GENRES.some(g=>BTN[g.k][k]===FACT[k])).forEach(([k,b])=>cards.push({id:`btn-${k}`,t:'buttons',ctx:'As the camera comes',q:`What does ${b.n==='OK'?'OK do while shooting':'the '+b.n+(/pad|lever/.test(b.n)?'':' button')+' do'}?`,a:b.all,w:SHUF(jobs.filter(x=>x!==b.all)),why:typeof b.why==='string'?b.why:'Hold it and turn a dial to pick High Res, Live ND, Live GND, Focus Stacking, HDR or Multiple Exposure.'}));
  ['A','S','M'].forEach(m=>['front','rear'].forEach(d=>{const a=DNAME[DIALS[m][d]];const sl=GENRES.filter(g=>g.mode===m).map(g=>g.c).join(' and ');cards.push({id:`dial-${m}-${d}`,t:'buttons',ctx:`Mode ${m} · ${sl}`,q:`What does the ${d} dial change?`,a,w:['exposure compensation','aperture','shutter speed','ISO'].filter(x=>x!==a),why:DIALS[m].note});}));
  GENRES.forEach(g=>cards.push({id:`mode-${g.k}`,t:'settings',ctx:`${g.c} ${g.n}`,q:'Which mode is this slot saved in?',a:g.mode,w:['P','A','S','M'].filter(x=>x!==g.mode),why:g.intro}));
  SETQ.forEach(([k,q,a,w,why],i)=>cards.push({id:`set-${i}`,t:'settings',ctx:`${G(k).c} ${G(k).n}`,q,a,w,why}));
@@ -692,7 +764,7 @@ function buildCards(){
  GLOSS.forEach(([t,d])=>{cards.push({id:`g-${t}`.replace(/\W/g,'_'),t:'terms',ctx:'Term',q:`What is ${t}?`,a:d,w:SHUF(GLOSS.filter(x=>x[0]!==t)).slice(0,3).map(x=>x[1]),why:''});});
  return cards;
 }
-const CARDS=buildCards();
+let CARDS=buildCards();
 let prog={};try{prog=JSON.parse(localStorage.getItem('om3drill'))||{}}catch(e){}
 let dmode='mixed',cur=null,answered=false;
 const saveP=()=>{try{localStorage.setItem('om3drill',JSON.stringify(prog))}catch(e){}};
@@ -721,7 +793,7 @@ $('#dreset').onclick=()=>{prog={};saveP();renderDrill();};
 
 // ===== pocket cards + day one
 function renderPocket(){
- $('#pcards').innerHTML=GENRES.map(g=>`<div class="pcard"><div class="ph"><b>${g.c}</b><span>${esc(g.n)}</span></div><dl><dt>Mode</dt><dd>${g.mode} · ${esc(g.iso)}</dd><dt>Start</dt><dd>${esc(g.start)}</dd><dt>Focus</dt><dd>${esc(g.focus)}</dd><dt>Rear dial</dt><dd>${esc(DNAME[DIALS[g.mode].rear])}</dd><dt>Front dial</dt><dd>${esc(DNAME[DIALS[g.mode].front])}</dd></dl><div style="margin-top:8px;border-top:1px solid var(--line);padding-top:6px">${g.key.map(k=>esc(k)).join('<br>')}</div></div>`).join('');
+ $('#pcards').innerHTML=GENRES.map(g=>`<div class="pcard"><div class="ph"><b>${g.c}</b><span>${esc(g.n)}</span></div><dl><dt>Mode</dt><dd>${g.mode} · ${esc(g.iso)}</dd><dt>Start</dt><dd>${esc(g.start)}</dd><dt>Focus</dt><dd>${esc(g.focus)}</dd><dt>Rear dial</dt><dd>${esc(DNAME[DIALS[g.mode].rear])}</dd><dt>Front dial</dt><dd>${esc(DNAME[DIALS[g.mode].front])}</dd>${Object.keys(FACT).filter(k=>k!=='pad'&&btnUsed(k,g.k)&&BTN[g.k][k]!==FACT[k]).map(k=>`<dt>${esc(BTNNAME[k])}</dt><dd>${esc(JOBS[BTN[g.k][k]][1])}</dd>`).join('')}</dl><div style="margin-top:8px;border-top:1px solid var(--line);padding-top:6px">${g.key.map(k=>esc(k)).join('<br>')}</div></div>`).join('');
 }
 renderMenu();renderDrill();renderPocket();
 
@@ -935,7 +1007,7 @@ const PARTS={
  play:{n:'Playback button',p:301,d:'Bottom right.',map:null},
  monitor:{n:'Monitor (touch)',p:42,d:'Tilts and flips. Touch to place focus.',map:null},
 };
-function mapLabel(key){if(!key)return'';const g=GENRES.find(x=>x.k===genre);if(key==='rear'||key==='front')return `In ${g.c} (${g.mode}): ${DNAME[DIALS[g.mode][key]]}`;const b=BUTTONS[key];return b?`${b.all}. ${typeof b.why==='string'?b.why:b.why[genre]}`:'';}
+function mapLabel(key){if(!key)return'';const g=GENRES.find(x=>x.k===genre);if(key==='rear'||key==='front')return `In ${g.c} (${g.mode}): ${DNAME[DIALS[g.mode][key]]}`;if(!BUTTONS[key])return'';const [l,w]=myJob(key,genre);return `${l}. ${w}`;}
 function renderParts(){
  const el=$('#partinfo');if(!el)return;
  const id=el.dataset.id||'afon';const p=PARTS[id];const m=mapLabel(p.map);
@@ -1060,7 +1132,7 @@ renderThanks();
 (function(){const st=$('#sheetState');if(st)st.textContent=DATA.length?`Imported on this device: ${DATA.length} settings.`:'Not imported on this device yet. The explorer and the menu simulator stay empty until you do. Everything else in the app works without it.';
  const f=$('#sheetFile');if(f)f.onchange=()=>{const file=f.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(rd.result);if(!j||j.format!=='om3-sheet-v1'||!Array.isArray(j.rows)||!j.rows.length||!('func' in j.rows[0]))throw 0;localStorage.setItem('om3sheet',JSON.stringify(j));location.reload();}catch(e){alert('That file is not an OM-3 settings file this app can read.');}};rd.readAsText(file);};
  const c=$('#sheetClear');if(c)c.onclick=()=>{if(!confirm('Remove the imported settings from this device?'))return;try{localStorage.removeItem('om3sheet')}catch(e){}location.reload();};})();
-const BK_KEYS=['om3fav','om3plan','om3drill','om3course','om3sim','om3genre','om3theme','om3loaded','om3wbset','om3camname','om3mode','om3sheet'];
+const BK_KEYS=['om3fav','om3plan','om3drill','om3course','om3sim','om3genre','om3theme','om3loaded','om3wbset','om3camname','om3mode','om3sheet','om3btns'];
 function bkCollect(){const o={_app:'om3-field-guide',_v:1,_date:new Date().toISOString()};BK_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)o[k]=v}catch(e){}});return JSON.stringify(o);}
 $('#bkExport').onclick=()=>{$('#bkText').value=bkCollect();$('#bkText').select();$('#bkMsg').textContent='Select all, copy, paste into Notes.';};
 $('#bkDownload').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkCollect()],{type:'application/json'}));a.download='om3-field-guide-backup.json';a.click();$('#bkMsg').textContent='Downloaded.';}catch(e){$('#bkMsg').textContent='Download not available here — use the text instead.';}};
@@ -1129,7 +1201,42 @@ document.getElementById('modesw').addEventListener('click',e=>{const b=e.target.
 const _ss=showSection;showSection=function(s){const m=MODES.field.includes(s)?'field':'learn';if(m!==uiMode)setMode(m,true);_ss(s);};
 const h2=location.hash.replace('#','');showSection(['overview','buttons','workflow','sims','planner','lenses','focus','guide','thanks','settings','nd','course','sim','menu','drills','learn'].includes(h2)?h2:MODES[uiMode][0]);
 // ---- updates: register the service worker, then check version.json and refresh ourselves if we are behind
-const APP_V='7.34';
+// ===== Button Function practice screen
+let bSel='fn',bOpen=false,bPick=null;
+const BPT={fn:['top',96,46],rec:['top',84,42],lv:['top',24,46],cp:['back',86,30],afon:['back',119,34],pad:['back',104,66],right:['back',114,66],down:['back',104,76],lfn:['lens',38,24]};
+function bDraw(sel){const [v,px,py]=BPT[sel],row=BTNROWS.findIndex(r=>r[0]===sel);const ry=18+row*36,oy={back:62,top:112,lens:90}[v];
+ const L='stroke="currentColor" fill="none" stroke-width="1"';
+ const art={
+ back:`<rect x="6" y="20" width="126" height="80" rx="8" ${L}/><path d="M44 20v-8h34v8" ${L}/><rect x="14" y="28" width="60" height="58" rx="2" ${L}/><rect x="80" y="26" width="12" height="7" rx="2" ${L}/><circle cx="119" cy="34" r="6" ${L}/><path d="M97 30h10" ${L}/><rect x="80" y="44" width="16" height="6" rx="2" ${L}/><rect x="112" y="44" width="14" height="6" rx="2" ${L}/><circle cx="104" cy="66" r="13" ${L}/><circle cx="104" cy="66" r="5" ${L}/><circle cx="84" cy="90" r="4" ${L}/><circle cx="124" cy="90" r="4" ${L}/>`,
+ top:`<path d="M6 60v-26a6 6 0 0 1 6-6h32l6-12h36l6 12h34a6 6 0 0 1 6 6v26z" ${L}/><circle cx="14" cy="42" r="5" ${L}/><circle cx="24" cy="46" r="3" ${L}/><circle cx="92" cy="36" r="6" ${L}/><circle cx="117" cy="40" r="9" ${L}/><circle cx="84" cy="42" r="3" ${L}/><circle cx="96" cy="46" r="3" ${L}/><circle cx="111" cy="54" r="5" ${L}/>`,
+ lens:`<rect x="20" y="4" width="98" height="66" rx="5" ${L}/><path d="M34 4v66M54 4v66M88 4v66M104 4v66" ${L}/><circle cx="44" cy="24" r="4" ${L}/>`}[v];
+ const X=px+(v==='lens'?6:0),Y=py+oy;
+ return `<svg viewBox="0 0 140 324" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><g transform="translate(0 ${oy})">${art}</g><path d="M${X} ${Y}V${ry>Y?Math.max(Y,ry-6):Math.min(Y,ry+6)}Q${X} ${ry} ${Math.min(X+6,139)} ${ry}H140" stroke="#fff" fill="none" stroke-width="1.6"/><circle cx="${X}" cy="${Y}" r="4.5" fill="var(--bhot)"/><text x="70" y="314" text-anchor="middle" font-size="9" fill="currentColor">${{back:'back',top:'top, as you hold it',lens:'12-40 PRO lens'}[v]}</text></svg>`;}
+function bJobs(k){return k==='pad'?[['',Object.keys(PADJOBS)]]:[...new Set(Object.values(JOBS).map(j=>j[3]))].map(gr=>[gr,Object.keys(JOBS).filter(id=>JOBS[id][3]===gr&&(!JOBS[id][4]||JOBS[id][4].includes(k)))]).filter(x=>x[1].length);}
+function renderBtnFn(){const el=$('#bscreen');if(!el)return;const g=genre,G=GENRES.find(x=>x.k===g);if(!btnUsed(bSel,g)){bSel='pad';bOpen=false;}
+ const foot=(ok)=>`<div class="bft"><button data-b="menu">↶ MENU</button><button data-b="ok">${ok} OK</button></div>`;
+ if(!bOpen){
+  el.innerHTML=`<div class="bhd">${G.c} · Button Function</div><div class="bmain"><div class="bart">${bDraw(bSel)}</div><div class="blist">${BTNROWS.map(([k,l])=>{const u=btnUsed(k,g);return `<button data-row="${k}" class="${k===bSel?'on':''}" ${u?'':'disabled'} aria-label="${esc(BTNNAME[k])}: ${esc(u?jobOf(k,BTN[g][k])[1]:'not in use')}"><b>${l}</b><span class="${u&&btnChanged(k,g)&&BTN[g][k]!==FACT[k]?'ch':''}">${u?esc(jobOf(k,BTN[g][k])[0]):'—'}</span></button>`}).join('')}</div></div>${foot('Change')}`;
+ }else{
+  const j=jobOf(bSel,bPick);
+  el.innerHTML=`<div class="bhd">${esc(BTNNAME[bSel])} : ${esc(j[1])}</div><div class="bgrid" tabindex="-1">${bJobs(bSel).map(([gr,ids])=>`${gr?`<h5>${esc(gr)}</h5>`:''}<div>${ids.map(id=>`<button data-job="${id}" class="${id===bPick?'on':''}${id===BTN[g][bSel]?' cur':''}" aria-label="${esc(jobOf(bSel,id)[1])}">${esc(jobOf(bSel,id)[0])}</button>`).join('')}</div>`).join('')}</div><p class="bdesc">${esc(j[2])}</p>${foot('Set')}`;
+ }
+ el.querySelectorAll('[data-row]').forEach(b=>b.onclick=()=>{const k=b.dataset.row;if(k===bSel)bGo();else{bSel=k;renderBtnFn();}});
+ el.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{const t=$('#bscreen .bgrid').scrollTop;if(b.dataset.job===bPick)return bGo();bPick=b.dataset.job;renderBtnFn();$('#bscreen .bgrid').scrollTop=t;});
+ el.querySelector('[data-b=menu]').onclick=()=>{bOpen=false;renderBtnFn();};
+ el.querySelector('[data-b=ok]').onclick=bGo;
+ const mine=Object.keys(FACT).some(k=>BTN[g][k]!==FACT[k]);
+ $('#bsteps').innerHTML=mine?`<ol class="steps"><li>Turn the camera's dial to <b>${G.c}</b>.</li><li>MENU › Gear › 1. Operations › Button Settings › Button Function (the one with the photo camera icon).</li>${Object.keys(FACT).filter(k=>btnUsed(k,g)&&(BTN[g][k]!==FACT[k])).map(k=>`<li>${k==='lfn'?'The lens button':k==='pad'?'<b>Arrow pad</b> (do this before the arrows)':`<b>${esc(BTNNAME[k])}</b>`}: choose <b>${esc(jobOf(k,BTN[g][k])[1])}</b>.</li>`).join('')}<li>Save it: MENU › Camera 1 › 1. Basic Settings/Image Quality › Custom Mode › ${G.c} › Assign › Set. Without this the buttons go back when you turn the dial.</li></ol>`:'<p class="muted" style="font-size:14px">This slot is still set the way the camera comes. Change a button above, or start from the suggested layout, and the steps for your camera appear here.</p>';
+ $('#bstepsH').textContent=`Put it on the camera · ${G.c}`;
+}
+function bChanged(){saveBtn();CARDS=buildCards();render();renderDrill();}
+function bGo(){if(!bOpen){bPick=BTN[genre][bSel];bOpen=true;renderBtnFn();const c=$('#bscreen .bgrid .on');if(c){const w=$('#bscreen .bgrid');w.scrollTop=c.offsetTop-w.offsetTop-60;}return;}
+ BTN[genre][bSel]=bPick;bOpen=false;bChanged();}
+$('#bIdea').onclick=()=>{if(!confirm('Replace this slot\'s layout in the app with the suggested one?'))return;BTN[genre]=ideaFor(genre);bOpen=false;bChanged();};
+$('#bAll').onclick=()=>{const c=GENRES.find(x=>x.k===genre).c;if(!confirm(`Copy ${c}'s layout to all five slots in the app?`))return;GENRES.forEach(x=>{BTN[x.k]={...BTN[genre]}});bChanged();};
+$('#bFact').onclick=()=>{if(!confirm('Put this slot back to how the camera comes?'))return;BTN[genre]={...FACT};bOpen=false;bChanged();};
+const _rBtn=render;render=function(){bOpen=false;_rBtn();renderBtnFn();};renderBtnFn();
+const APP_V='7.35';
 async function selfUpdate(manual){
  try{if('serviceWorker' in navigator){for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();}}catch(e){}
  try{for(const k of await caches.keys())await caches.delete(k);}catch(e){}

@@ -1,7 +1,7 @@
 // OM-3 Field Guide service worker.
 // The app's own files always come from the network first, bypassing the browser's HTTP cache,
 // and fall back to the saved copy only when offline. version.json is never cached.
-const C='om3-v46';
+const C='om3-v47';
 const FILES=['./','./index.html','./data.js','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>fetch(f,{cache:'no-store'}).then(r=>r.ok?c.put(f,r):null).catch(()=>null)))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

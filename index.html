@@ -151,6 +151,19 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 .cam,.dialmap{width:100%;height:auto;display:block}.cam text,.dialmap text{font-family:inherit}
 .btnlist{list-style:none;padding:0;margin:8px 0 0;font-size:14.5px}
 .btnlist li{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.btnlist li:first-child{border-top:1px solid var(--ink)}
+.bscreen{--bhot:#ff6a4d;max-width:460px;background:#0c0d0f;color:#d9dadd;border-radius:14px;padding:8px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.bscreen button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.bhd{text-align:center;font-size:15px;padding:8px 6px;border-bottom:2px solid var(--bhot)}
+.bmain{display:flex;height:324px;margin:8px 0}.bart{flex:1 1 0;min-width:0;color:#8d9097}.bart svg{width:100%;height:324px;display:block}
+.blist{flex:0 0 56%;display:flex;flex-direction:column;gap:2px;background:#000}
+.blist button{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;background:#2a2c30;font-size:14px;border-radius:0}
+.blist button b{font-weight:600}.blist button.on{background:#a83a26;color:#fff}.blist button:disabled{opacity:.4;cursor:default}
+.blist .ch{border-bottom:2px solid var(--bhot)}.blist .on .ch{border-color:#fff}
+.bgrid{height:262px;overflow-y:auto;margin:8px 0;position:relative}.bgrid h5{margin:8px 2px 5px;font-size:11px;font-weight:500;color:#a7aab1}
+.bgrid>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.bgrid button{min-height:40px;background:#2a2c30;font-size:12.5px;padding:2px;border-left:3px solid transparent;border-radius:0}
+.bgrid button.on{background:#a83a26;color:#fff}.bgrid button.cur{border-left:3px solid var(--bhot)}.bdesc{height:54px;margin:0;padding:0 4px;font-size:14px;line-height:1.35;overflow:auto}
+.bft{display:flex;justify-content:space-between;background:#1a1b1e;border-radius:0 0 8px 8px}.bft button{padding:12px 14px;font-size:14px}
+.bscreen button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .btnlist b{font-weight:600}.btnlist .why{display:block;color:var(--ink2);font-size:13px}
 /* settings */
 .toolbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,58px));background:var(--bg);padding:8px 0;z-index:5}
@@ -464,7 +477,7 @@ select{max-width:100%}
 
 </section><section id="buttons">
 <h2>Buttons · <span id="bGenre"></span></h2>
-<p class="muted">Drawn from the manual's parts pages (p.23–24), as you hold the camera. Tap any part to see what it does. This is how the camera comes from the factory (p.339). If a button on yours does something else, it was given another job.</p>
+<p class="muted">Drawn from the manual's parts pages (p.23–24), as you hold the camera. Tap any part to see what it does. It starts the way the camera comes from the factory (p.339) and follows the layout you choose below.</p>
 <div class="card" style="padding:8px 0"><svg class="cam" viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OM-3 rear, as held">
 <defs><style>.hot{cursor:pointer}.hot .hit{fill:transparent}.hot.on .pt{stroke:var(--dial);stroke-width:2}.hot.on text.tag{fill:var(--dial)}</style></defs>
 <!-- body -->
@@ -514,7 +527,14 @@ select{max-width:100%}
 <g class="hot" data-id="creative"><circle cx="372" cy="22" r="0"/><rect x="300" y="4" width="112" height="40" rx="6" fill="var(--panel)" stroke="var(--line)" class="pt"/><circle cx="330" cy="24" r="14" fill="var(--bg)" stroke="var(--line)"/><text x="330" y="27" text-anchor="middle" font-size="6" fill="var(--ink2)">COLOR</text><text x="378" y="20" text-anchor="middle" font-size="7.5" font-weight="600" fill="var(--ink)">Creative Dial</text><text x="378" y="31" text-anchor="middle" font-size="6.5" fill="var(--ink2)">front face, this side</text><rect class="hit" fill="transparent" pointer-events="all" x="300" y="4" width="112" height="40"/></g>
 </svg></div>
 <div class="card teal" id="partinfo" data-id="afon"></div>
-<h3>What each button does</h3>
+<h3>Set up your own buttons</h3>
+<p class="muted" style="font-size:14px">A practice copy of the camera's Button Function menu. Tap a button on the right, then tap it again or press OK to give it a job. Each slot keeps its own layout. Nothing here changes your camera; the steps below tell you what to set.</p>
+<div class="bscreen" id="bscreen"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn small" id="bIdea">Use the suggested layout</button><button class="btn small" id="bAll">Copy to all slots</button><button class="btn small" id="bFact">Back to factory</button></div>
+<p class="muted" style="font-size:13px">The suggested layout is a starting point: ISO on Fn, each arrow with its own job, and the red button for Subject Detection or Magnify. The manual says the choices vary a little from button to button, so if your camera does not offer one, pick another.</p>
+<h3 id="bstepsH">Put it on the camera</h3>
+<div id="bsteps"></div>
+<h3>What each button does now</h3>
 <ul class="btnlist" id="btnlist"></ul>
 <h3>What the two dials do</h3>
 <div class="seg" id="modeSeg"><button data-dm="P">P</button><button data-dm="A">A</button><button data-dm="S">S</button><button data-dm="M">M</button><button data-dm="B">B</button></div>
